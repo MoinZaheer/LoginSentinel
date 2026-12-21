@@ -25,7 +25,8 @@ def detection_engine(login_data = {
     # skip for now
     user_profile = get_user_profile(login_data["user_id"], profiles)
     failed_attempts = check_failed_attempts(user_profile)
-    device_recog = check_device(user_profile)
+    device_check = check_device(user_profile["known_devices"], login_data["device_id"])
+    country_check = check_country(user_profile["known_countries"], login_data["country"])
     return value  
     
 
@@ -48,5 +49,15 @@ def check_failed_attempts(user_profile):
     failed_attempts = user_profile["recent_failed_attempts"]
     return failed_attempts
 
-def check_device(user_profile):
+def check_device(devices, device_id):
+    if device_id in devices:
+        return True
+    else:
+        return False
+    
 
+def check_country(countries, user_country):
+    if user_country in countries:
+        return True
+    else:
+        return False
