@@ -27,6 +27,7 @@ def detection_engine(login_data = {
     failed_attempts = check_failed_attempts(user_profile)
     device_check = check_device(user_profile["known_devices"], login_data["device_id"])
     country_check = check_country(user_profile["known_countries"], login_data["country"])
+    is_ip_blocked = check_ip(blocked_ips, login_data["ip_address"]) #True means blocked, #False means not blocked
     return value  
     
 
@@ -60,4 +61,11 @@ def check_country(countries, user_country):
     if user_country in countries:
         return True
     else:
+        return False
+
+
+def check_ip(blocked_ips, user_ip):
+    if user_ip in blocked_ips:
+        return True
+    else: 
         return False
