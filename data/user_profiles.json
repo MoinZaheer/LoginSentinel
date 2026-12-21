@@ -1,0 +1,17 @@
+{
+    "user_001": {
+        "known_devices": ["device_001"],
+        "known_countries": ["GB"],
+        "recent_failed_attempts": 5
+    },
+    "user_002": {
+        "known_devices": ["device_003", "device_004"],
+        "known_countries": ["GB", "FR"],
+        "recent_failed_attempts": 0
+    },
+    "user_003": {
+        "known_devices": ["device_005"],
+        "known_countries": ["DE"],
+        "recent_failed_attempts": 3
+    }
+}

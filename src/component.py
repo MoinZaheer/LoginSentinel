@@ -6,3 +6,8 @@ def process_value(value):
     Your final component should include meaningful decision-making or processing logic.
     """
     return value
+
+
+def detection_engine(value):
+
+    return value
