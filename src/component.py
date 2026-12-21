@@ -10,14 +10,22 @@ def process_value(value):
     return value
 
 
-def detection_engine(login_data, value):
+def detection_engine(login_data = {
+                                    "user_id": "user_001",
+                                    "device_id": "device_002",
+                                    "country": "GB",
+                                    "ip_address": "192.0.2.10",
+                                    "recent_failed_attempts": 5
+                                } 
+                     ,value=None):
     profiles = load_user_profiles()
     blocked_ips = load_blocked_ips()
     # validate user info coming in
     # will later implement validation using Pydantic
     # skip for now
     user_profile = get_user_profile(login_data["user_id"], profiles)
-    
+    failed_attempts = check_failed_attempts(user_profile)
+    device_recog = check_device(user_profile)
     return value  
     
 
@@ -33,7 +41,12 @@ def load_blocked_ips():
 
 
 def get_user_profile(user, profiles):
+    #currently assumes that the user id exists, need to add validation, and check if new user for example
     return profiles[user]
 
+def check_failed_attempts(user_profile):
+    failed_attempts = user_profile["recent_failed_attempts"]
+    return failed_attempts
 
+def check_device(user_profile):
 
