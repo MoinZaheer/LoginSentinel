@@ -10,10 +10,16 @@ def process_value(value):
     return value
 
 
-def detection_engine(value):
+def detection_engine(login_data, value):
     profiles = load_user_profiles()
     blocked_ips = load_blocked_ips()
-    return value
+    # validate user info coming in
+    # will later implement validation using Pydantic
+    # skip for now
+    user_profile = get_user_profile(login_data["user_id"], profiles)
+    
+    return value  
+    
 
 
 def load_user_profiles():
@@ -24,5 +30,10 @@ def load_user_profiles():
 def load_blocked_ips():
     with open("data/user_profiles.json", "r") as file:
         return json.load(file)
+
+
+def get_user_profile(user, profiles):
+    return profiles[user]
+
 
 
