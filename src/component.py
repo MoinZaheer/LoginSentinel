@@ -28,7 +28,7 @@ def load_user_profiles():
 
 
 def load_blocked_ips():
-    with open("data/user_profiles.json", "r") as file:
+    with open("data/blocked_ips.json", "r") as file:
         return json.load(file)
 
 
