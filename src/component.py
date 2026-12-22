@@ -34,7 +34,15 @@ def detection_engine(login_data = {
 
     risk_level, decision = risk_assessment(risk_score) 
 
-    return risk_assessment(risk_score)
+    response = {
+        "user_id": login_data["user_id"],
+        "risk_score": risk_score,
+        "risk_level": risk_level,
+        "decision": decision,
+        "reasons": reasons
+    }
+
+    return response
 
     
 
