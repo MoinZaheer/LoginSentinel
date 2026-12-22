@@ -54,7 +54,7 @@ def load_user_profiles():
 
 def load_blocked_ips():
     with open("data/blocked_ips.json", "r") as file:
-        return json.load(file)
+        return json.load(file)["blocked_ips"]
 
 
 def get_user_profile(user, profiles):
