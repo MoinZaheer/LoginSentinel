@@ -28,6 +28,10 @@ def detection_engine(login_data = {
     device_check = check_device(user_profile["known_devices"], login_data["device_id"])
     country_check = check_country(user_profile["known_countries"], login_data["country"])
     is_ip_blocked = check_ip(blocked_ips, login_data["ip_address"]) #True means blocked, #False means not blocked
+
+    #now using all the check calculate the risk factor
+    risk_score = calculate_risk_score(failed_attempts, device_check, country_check, is_ip_blocked)
+
     return value  
     
 
@@ -69,3 +73,8 @@ def check_ip(blocked_ips, user_ip):
         return True
     else: 
         return False
+
+def calculate_risk_score(failed_attempts, device_check, country_check, is_ip_blocked):
+    
+
+    return score
