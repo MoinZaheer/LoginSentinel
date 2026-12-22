@@ -96,12 +96,12 @@ def calculate_risk_score(failed_attempts, device_check, country_check, is_ip_blo
 
 
 def risk_assessment(risk_score):
-    risk_level = ""
-    if 0<= risk_score <=29:
-        risk_level = "LOW"
-    elif 30<= risk_score <=59:
-        risk_level = "MEDIUM"
-    else:
-        risk_level = "HIGH"
 
-    return risk_level  
+    if 0<= risk_score <=29:
+        return "LOW"
+    elif 30<= risk_score <=59:
+        return "MEDIUM"
+    elif 60<=risk_score <=100:
+        return "HIGH"
+
+    
