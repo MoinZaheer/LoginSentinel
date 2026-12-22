@@ -30,7 +30,9 @@ def detection_engine(login_data = {
     is_ip_blocked = check_ip(blocked_ips, login_data["ip_address"]) #True means blocked, #False means not blocked
 
     #now using all the check calculate the risk factor
-    risk_score = calculate_risk_score(failed_attempts, device_check, country_check, is_ip_blocked)
+    risk_score, reasons = calculate_risk_score(failed_attempts, device_check, country_check, is_ip_blocked)
+
+    risk_level, decision = risk_assessment(risk_score) 
 
     return risk_assessment(risk_score)
 
@@ -77,31 +79,43 @@ def check_ip(blocked_ips, user_ip):
 
 def calculate_risk_score(failed_attempts, device_check, country_check, is_ip_blocked):
     score = 0
+    reasons = []
     if is_ip_blocked:
         score = 100
-        return score
+        reasons.append("Blocked IP address")
+        return score, reasons
         #if ip is blocked no need to check anything else
         #max score (100)
     if not country_check: #True means country listed
         score += 25
+        reasons.append("Unrecognised Country")
     if not device_check: #True means device listed
         score += 25
+        reasons.append("Unrecognised Device")
     if 3 <= failed_attempts <=4:
         score += 20
+        reasons.append(
+            f"Multiple recent failed attempts ({failed_attempts})"
+        )
     elif failed_attempts >=5:
         score +=40
+        reasons.append(f"Excessive recent failed login attempts ({failed_attempts})")
+    
 
 
-    return score
+    return score, reasons
 
 
 def risk_assessment(risk_score):
 
     if 0<= risk_score <=29:
-        return "LOW"
+        return "LOW", "ALLOW"
     elif 30<= risk_score <=59:
-        return "MEDIUM"
+        return "MEDIUM", "MFA"
     elif 60<=risk_score <=100:
-        return "HIGH"
+        return "HIGH", "BLOCK"
+    else:
+        raise ValueError("Risk score must be between 0 and 100")
+        #to prevent a type error on function call
 
     
