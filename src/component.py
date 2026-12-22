@@ -24,7 +24,7 @@ def detection_engine(login_data = {
     # will later implement validation using Pydantic
     # skip for now
     user_profile = get_user_profile(login_data["user_id"], profiles)
-    failed_attempts = check_failed_attempts(user_profile)
+    failed_attempts = check_failed_attempts(login_data)
     device_check = check_device(user_profile["known_devices"], login_data["device_id"])
     country_check = check_country(user_profile["known_countries"], login_data["country"])#True means country listed
     is_ip_blocked = check_ip(blocked_ips, login_data["ip_address"]) #True means blocked, #False means not blocked
@@ -50,8 +50,8 @@ def get_user_profile(user, profiles):
     #currently assumes that the user id exists, need to add validation, and check if new user for example
     return profiles[user]
 
-def check_failed_attempts(user_profile):
-    failed_attempts = user_profile["recent_failed_attempts"]
+def check_failed_attempts(login_data):
+    failed_attempts = login_data["recent_failed_attempts"]
     return failed_attempts
 
 def check_device(devices, device_id):
