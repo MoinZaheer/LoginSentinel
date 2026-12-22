@@ -78,16 +78,17 @@ def calculate_risk_score(failed_attempts, device_check, country_check, is_ip_blo
     score = 0
     if is_ip_blocked:
         score = 100
+        return score
         #if ip is blocked no need to check anything else
         #max score (100)
-    elif not country_check: #True means country listed
+    if not country_check: #True means country listed
         score += 25
-        if not device_check: #True means device listed
-            score += 25
-        if 3 <= failed_attempts <=4:
-            score += 20
-        elif failed_attempts >=5:
-            score +=40
+    if not device_check: #True means device listed
+        score += 25
+    if 3 <= failed_attempts <=4:
+        score += 20
+    elif failed_attempts >=5:
+        score +=40
 
 
     return score
