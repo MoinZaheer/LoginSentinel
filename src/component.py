@@ -17,7 +17,7 @@ def detection_engine(login_data = {
                                     "ip_address": "192.0.2.10",
                                     "recent_failed_attempts": 5
                                 } 
-                     ,value=None):
+                     ):
     profiles = load_user_profiles()
     blocked_ips = load_blocked_ips()
     # validate user info coming in
@@ -32,7 +32,8 @@ def detection_engine(login_data = {
     #now using all the check calculate the risk factor
     risk_score = calculate_risk_score(failed_attempts, device_check, country_check, is_ip_blocked)
 
-    return value  
+    return risk_assessment(risk_score)
+
     
 
 
@@ -92,3 +93,15 @@ def calculate_risk_score(failed_attempts, device_check, country_check, is_ip_blo
 
 
     return score
+
+
+def risk_assessment(risk_score):
+    risk_level = ""
+    if 0<= risk_score <=29:
+        risk_level = "LOW"
+    elif 30<= risk_score <=59:
+        risk_level = "MEDIUM"
+    else:
+        risk_level = "HIGH"
+
+    return risk_level  
