@@ -1,4 +1,5 @@
 from src.component import *
+import pytest
 
 def test_recognised_device():
     devices = ["device_001", "device_002"]
@@ -75,26 +76,27 @@ def test_non_blocklisted_IPv6():
 
 def test_check_failed_attempts_no_attempts():
     result = check_failed_attempts({"recent_failed_attempts": 0})
-    assert result is 0
+    assert result == 0
 
 def test_check_failed_attempts_2_attempts():
     result = check_failed_attempts({"recent_failed_attempts": 2})
-    assert result is 2
+    assert result == 2
 
 def test_check_failed_attempts_4_attempts():
     result = check_failed_attempts({"recent_failed_attempts": 4})
-    assert result is 4
+    assert result == 4
 
 def test_check_failed_attempts_5_attempts():
     result = check_failed_attempts({"recent_failed_attempts": 5})
-    assert result is 5
+    assert result == 5
 
 def test_check_failed_attempts_100_attempts():
     result = check_failed_attempts({"recent_failed_attempts": 100})
-    assert result is 100
+    assert result == 100
 
 def test_check_failed_attempts_missing_field():
-    result = check_failed_attempts({})
-    assert result is KeyError
+    with pytest.raises(KeyError):
+        check_failed_attempts({})
+   
 
 
