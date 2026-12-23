@@ -98,5 +98,10 @@ def test_check_failed_attempts_missing_field():
     with pytest.raises(KeyError):
         check_failed_attempts({})
    
-
-
+def test_get_user_profile_1st_user_exists():
+    testprofiles = load_user_profiles()
+    userID = "user_001"
+    result = get_user_profile(userID, testprofiles)
+    with open("data/user_profiles.json", "r") as file:
+        userprofile = json.load(file)[userID]
+    assert result == userprofile
