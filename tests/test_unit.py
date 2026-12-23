@@ -47,4 +47,54 @@ def test_blocklisted_IPv4():
     user_ip = "192.0.2.50"
     result = check_ip(blocked_ips, user_ip)
     assert result is True
-    
+
+def test_non_blocklisted_IPv4():
+    blocked_ips = ["192.0.2.50", "192.0.2.38", "198.0.1.49" ]
+    user_ip = "192.0.2.51"
+    result = check_ip(blocked_ips, user_ip)
+    assert result is False
+
+def test_empty_blocklist():
+    blocked_ips = []
+    user_ip = "192.0.2.50"
+    result = check_ip(blocked_ips, user_ip)
+    assert result is False
+
+def test_blocklisted_IPv6():
+    blocked_ips = ["2001:db8::1"]
+    user_ip = "2001:db8::1"
+    result = check_ip(blocked_ips, user_ip)
+    assert result is True
+
+def test_non_blocklisted_IPv6():
+    blocked_ips = ["2001:db8::1"]
+    user_ip = "2001:db8::2"
+    result = check_ip(blocked_ips, user_ip)
+    assert result is False
+
+
+def test_check_failed_attempts_no_attempts():
+    result = check_failed_attempts({"recent_failed_attempts": 0})
+    assert result is 0
+
+def test_check_failed_attempts_2_attempts():
+    result = check_failed_attempts({"recent_failed_attempts": 2})
+    assert result is 2
+
+def test_check_failed_attempts_4_attempts():
+    result = check_failed_attempts({"recent_failed_attempts": 4})
+    assert result is 4
+
+def test_check_failed_attempts_5_attempts():
+    result = check_failed_attempts({"recent_failed_attempts": 5})
+    assert result is 5
+
+def test_check_failed_attempts_100_attempts():
+    result = check_failed_attempts({"recent_failed_attempts": 100})
+    assert result is 100
+
+def test_check_failed_attempts_missing_field():
+    result = check_failed_attempts({})
+    assert result is KeyError
+
+
