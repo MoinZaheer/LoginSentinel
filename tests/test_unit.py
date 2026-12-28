@@ -174,27 +174,27 @@ def test_calculate_risk_score_excessive_failed_attempts(failed_attempts):
 
 
 # B. All representative risk combinations
-@pytest.mark.parametrize("failed_attempts, attempt_points", [
-                        (0,0),
-                        (1,0),
-                        (2,0),
-                        (3,20),
-                        (4,20),
-                        (5,40)
+@pytest.mark.parametrize("failed_attempts, attempt_points, attempts_reason", [
+                        (0,0, ""),
+                        (2,0, ""),
+                        (1,0, ""),
+                        (3,20,"Multiple recent failed attempts (3)"),
+                        (4,20,"Multiple recent failed attempts (4)"),
+                        (5,40,"Excessive recent failed attempts (5)")
         ])
-@pytest.mark.parametrize("device_check, device_points",[
-                        (True,0),
-                        (False,25)
+@pytest.mark.parametrize("device_check, device_points, device_reason",[
+                        (True,0,""),
+                        (False,25,"Unrecognised Device")
         ])
-@pytest.mark.parametrize("country_check, country_points", [
-                        (True,0),
-                        (False,25)
+@pytest.mark.parametrize("country_check, country_points, country_reason", [
+                        (True,0,""),
+                        (False,25,"Unrecognised Country")
         ])
-@pytest.mark.parametrize("is_ip_blocked", [True, False])
+@pytest.mark.parametrize("is_ip_blocked, ip_reason", [(True, "Blocked IP address"), (False, "")])
 def test_calculate_risk_score__all_combinations(
-    failed_attempts,attempt_points,
-    device_check,device_points,
-    country_check,country_points,is_ip_blocked):
+    failed_attempts,attempt_points, attempts_reason,
+    device_check,device_points, device_reason,
+    country_check,country_points, country_reason,is_ip_blocked, ip_reason):
     score, reasons = calculate_risk_score(
         failed_attempts,
         device_check,
@@ -202,9 +202,19 @@ def test_calculate_risk_score__all_combinations(
         is_ip_blocked
     )
     expected_score = attempt_points + device_points + country_points
+    expected_reasons = []
+    expected_reasons.extend(
+        reason for reason in (attempts_reason, device_reason, country_reason, ip_reason)
+                if reason
+    )
 
     if is_ip_blocked:
         expected_score = 100
 
     assert score == expected_score
+    assert sorted(reasons) == sorted(expected_reasons)
 
+
+# C, detection reasons
+# def test_calculate_risk_score_reasons():
+    
