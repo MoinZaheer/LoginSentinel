@@ -107,7 +107,7 @@ def calculate_risk_score(failed_attempts, device_check, country_check, is_ip_blo
         )
     elif failed_attempts >=5:
         score +=40
-        reasons.append(f"Excessive recent failed login attempts ({failed_attempts})")
+        reasons.append(f"Excessive recent failed attempts ({failed_attempts})")
     
 
 
