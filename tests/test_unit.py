@@ -158,3 +158,16 @@ def test_calculate_risk_score_multiple_failed_attempts(failed_attempts):
 
     assert score == 20
     assert reasons == [f"Multiple recent failed attempts ({failed_attempts})"]
+
+#Excessive failed attempts i.e 5,6,100
+@pytest.mark.parametrize("failed_attempts", [5,6,100])
+def test_calculate_risk_score_excessive_failed_attempts(failed_attempts):
+    score,reasons = calculate_risk_score(
+        failed_attempts=failed_attempts,
+        device_check=True,
+        country_check=True,
+        is_ip_blocked=False)
+
+    assert score == 40
+    assert reasons == [f"Excessive recent failed attempts ({failed_attempts})"]
+
