@@ -192,9 +192,67 @@ Return the IP list inside the JSON object (FR04, FR08). UT86 is a regression tes
 | UT91 | Incorrect `blocked_ips` type | Reject dataset | Future | ☐ |
 | UT92 | Invalid IP addresses in list | Reject dataset | Future | ☐ |
 
-## 10. `detection_engine()` — integration testing deferred
+## 10. `detection_engine()` — integration testing
 
-Prioritise integration tests using actual-format synthetic JSON fixtures and the real functions together. Verify all five response fields (`user_id`, `risk_score`, `risk_level`, `decision`, `reasons`), including no-risk, multiple-risk, blocked-IP override and failure scenarios. The earlier blocklist defect must have an integration regression test. Unknown user, malformed or unavailable datasets must not yield an ALLOW recommendation. Mocked orchestration unit tests are optional.
+These 11 planned scenarios are separate from the 92 unit scenarios. In `tests/test_integration.py`, call `detection_engine(login_data)` with the real loaders, checks, scoring and assessment functions.
+
+### A. Test setup
+
+Use a fresh temporary `data/` directory for each case. Write these synthetic files unless the scenario specifies otherwise.
+
+**`data/user_profiles.json`**
+
+```json
+{
+  "user_001": {"known_devices": ["device_001"], "known_countries": ["GB"]},
+  "user_002": {"known_devices": ["device_002"], "known_countries": ["FR"]}
+}
+```
+
+**`data/blocked_ips.json`**
+
+```json
+{"blocked_ips": ["192.0.2.50"]}
+```
+
+Start each case with this login request and change only the fields listed. The second user's device and country should be unfamiliar to the first user.
+
+```json
+{
+  "user_id": "user_001",
+  "device_id": "device_001",
+  "country": "GB",
+  "ip_address": "192.0.2.10",
+  "recent_failed_attempts": 0
+}
+```
+
+### B. Expected responses
+
+For IT01–IT08, assert that `user_id` equals `"user_001"` and check the other four fields below. Compare the sorted reason lists to allow different ordering while still detecting duplicates.
+
+| ID | Scenario | Changes to the request | `risk_score` | `risk_level` | `decision` | `reasons` | Done |
+|---|---|---|---:|---|---|---|---|
+| IT01 | Normal login | None | 0 | LOW | ALLOW | `[]` | ☐ |
+| IT02 | Unrecognised device | `device_id="device_002"` | 25 | LOW | ALLOW | `["Unrecognised Device"]` | ☐ |
+| IT03 | Unrecognised country | `country="FR"` | 25 | LOW | ALLOW | `["Unrecognised Country"]` | ☐ |
+| IT04 | Both unrecognised | `device_id="device_002"`, `country="FR"` | 50 | MEDIUM | MFA | `["Unrecognised Country", "Unrecognised Device"]` | ☐ |
+| IT05 | Five failed attempts | `recent_failed_attempts=5` | 40 | MEDIUM | MFA | `["Excessive recent failed attempts (5)"]` | ☐ |
+| IT06 | Five failed attempts and unknown device | `recent_failed_attempts=5`, `device_id="device_002"` | 65 | HIGH | BLOCK | `["Unrecognised Device", "Excessive recent failed attempts (5)"]` | ☐ |
+| IT07 | Blocklisted IP only | `ip_address="192.0.2.50"` | 100 | HIGH | BLOCK | `["Blocked IP address"]` | ☐ |
+| IT08 | Blocklisted IP with all other risk factors | `ip_address="192.0.2.50"`, `device_id="device_002"`, `country="FR"`, `recent_failed_attempts=5` | 100 | HIGH | BLOCK | `["Unrecognised Country", "Unrecognised Device", "Excessive recent failed attempts (5)", "Blocked IP address"]` | ☐ |
+
+**Regression coverage.** IT07 checks that the IP lookup uses the list inside the JSON object. IT08 checks that the score override preserves all four reasons (FR11).
+
+### C. Failure scenarios
+
+Use `pytest.raises()` for the current exceptions. For IT10 and IT11, test each file separately while keeping the other valid. If validation changes the error response later, retain the requirement that none of these cases may return `ALLOW`.
+
+| ID | Scenario | Change to the setup | Current expected exception | Done |
+|---|---|---|---|---|
+| IT09 | Unknown user | Set `user_id="user_099"` | `KeyError` | ☐ |
+| IT10 | Missing dataset | Omit either `user_profiles.json` or `blocked_ips.json` | `FileNotFoundError` | ☐ |
+| IT11 | Malformed dataset | Write an incomplete JSON object (`{`) to either file | `json.JSONDecodeError` | ☐ |
 
 ## 11. `process_value()` — scaffold placeholder
 
