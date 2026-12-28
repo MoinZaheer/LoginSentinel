@@ -157,5 +157,4 @@ def test_calculate_risk_score_multiple_failed_attempts(failed_attempts):
         is_ip_blocked=False)
 
     assert score == 20
-    assert reasons == [f"Multiple recent failed attempts {failed_attempts}"]
-    
+    assert reasons == [f"Multiple recent failed attempts ({failed_attempts})"]
