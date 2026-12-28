@@ -105,3 +105,27 @@ def test_get_user_profile_1st_user_exists():
     with open("data/user_profiles.json", "r") as file:
         userprofile = json.load(file)[userID]
     assert result == userprofile
+
+def test_get_user_profile_2nd_user_exists():
+    testprofiles = load_user_profiles()
+    userID = "user_002"
+    result = get_user_profile(userID, testprofiles)
+    with open("data/user_profiles.json", "r") as file:
+        userprofile = json.load(file)[userID]
+    assert result == userprofile
+
+def test_get_user_profile_unknown_user():
+    testprofiles = load_user_profiles()
+    userID = "user_099"
+    # user 009 doesnt exist, hence should raise KeyError
+    with pytest.raises(KeyError):
+        get_user_profile(userID, testprofiles)
+
+def test_empty_user_profile_dictionary():
+    testprofiles = {}
+    userID = "user_001"
+    # empty user_profiles dictionary
+    with pytest.raises(KeyError):
+        get_user_profile(userID, testprofiles)
+
+
