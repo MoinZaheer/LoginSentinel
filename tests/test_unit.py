@@ -129,3 +129,33 @@ def test_empty_user_profile_dictionary():
         get_user_profile(userID, testprofiles)
 
 
+# Risk Score Calculation scenarios
+
+#Boundary value analysis
+#Known device and country, non-blocklisted IP for every case.
+
+#Low Failed attempts i.e 0,1,2
+@pytest.mark.parametrize("failed_attempts", [0,1,2])
+def test_calculate_risk_score_low_failed_attempts(failed_attempts):
+    score, reasons = calculate_risk_score(
+        failed_attempts=failed_attempts,
+        device_check=True,
+        country_check=True,
+        is_ip_blocked=False)
+    
+    assert score==0 
+    assert reasons ==[]
+
+
+#Multiple failed attempts i.e 3,4
+@pytest.mark.parametrize("failed_attempts", [3,4])
+def test_calculate_risk_score_multiple_failed_attempts(failed_attempts):
+    score, reasons = calculate_risk_score(
+        failed_attempts=failed_attempts,
+        device_check=True,
+        country_check=True,
+        is_ip_blocked=False)
+
+    assert score == 20
+    assert reasons == [f"Multiple recent failed attempts {failed_attempts}"]
+    
