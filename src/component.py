@@ -88,12 +88,7 @@ def check_ip(blocked_ips, user_ip):
 def calculate_risk_score(failed_attempts, device_check, country_check, is_ip_blocked):
     score = 0
     reasons = []
-    if is_ip_blocked:
-        score = 100
-        reasons.append("Blocked IP address")
-        return score, reasons
-        #if ip is blocked no need to check anything else
-        #max score (100)
+    
     if not country_check: #True means country listed
         score += 25
         reasons.append("Unrecognised Country")
@@ -108,7 +103,11 @@ def calculate_risk_score(failed_attempts, device_check, country_check, is_ip_blo
     elif failed_attempts >=5:
         score +=40
         reasons.append(f"Excessive recent failed attempts ({failed_attempts})")
-    
+
+    if is_ip_blocked:
+        score = 100
+        reasons.append("Blocked IP address")
+        #max score (100)
 
 
     return score, reasons
