@@ -215,6 +215,35 @@ def test_calculate_risk_score__all_combinations(
     assert sorted(reasons) == sorted(expected_reasons)
 
 
-# C, detection reasons
-# def test_calculate_risk_score_reasons():
+# C, detection reasons, now covered in the above function
+
+
+# Risk assessment
+
+#Low Risk
+@pytest.mark.parametrize("risk_score", [0,1,28,29])
+def test_risk_assessment_low(risk_score):
+    risk_level, decision = risk_assessment(risk_score)
+    assert risk_level is "LOW"
+    assert decision is "ALLOW"
+
+#Medium Risk
+@pytest.mark.parametrize("risk_score", [30,31,58,59])
+def test_risk_assessment_medium(risk_score):
+    risk_level, decision = risk_assessment(risk_score)
+    assert risk_level is "MEDIUM"
+    assert decision is "MFA"
+
+#High Risk
+@pytest.mark.parametrize("risk_score", [60,61,90,100])
+def test_risk_assessment_high(risk_score):
+    risk_level, decision = risk_assessment(risk_score)
+    assert risk_level is "HIGH"
+    assert decision is "BLOCK"
+
+#Value Error
+@pytest.mark.parametrize("risk_score", [-1,101])
+def test_risk_assessment_value_error(risk_score):
+    with pytest.raises(ValueError):
+        risk_assessment(risk_score)
     
