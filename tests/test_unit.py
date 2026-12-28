@@ -201,10 +201,10 @@ def test_calculate_risk_score__all_combinations(
         country_check,
         is_ip_blocked
     )
-    expected_score = attempt_points, device_points, country_points
+    expected_score = attempt_points + device_points + country_points
 
     if is_ip_blocked:
         expected_score = 100
 
     assert score == expected_score
-    
+
