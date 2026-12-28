@@ -171,3 +171,40 @@ def test_calculate_risk_score_excessive_failed_attempts(failed_attempts):
     assert score == 40
     assert reasons == [f"Excessive recent failed attempts ({failed_attempts})"]
 
+
+
+# B. All representative risk combinations
+@pytest.mark.parametrize("failed_attempts, attempt_points", [
+                        (0,0),
+                        (1,0),
+                        (2,0),
+                        (3,20),
+                        (4,20),
+                        (5,40)
+        ])
+@pytest.mark.parametrize("device_check, device_points",[
+                        (True,0),
+                        (False,25)
+        ])
+@pytest.mark.parametrize("country_check, country_points", [
+                        (True,0),
+                        (False,25)
+        ])
+@pytest.mark.parametrize("is_ip_blocked", [True, False])
+def test_calculate_risk_score__all_combinations(
+    failed_attempts,attempt_points,
+    device_check,device_points,
+    country_check,country_points,is_ip_blocked):
+    score, reasons = calculate_risk_score(
+        failed_attempts,
+        device_check,
+        country_check,
+        is_ip_blocked
+    )
+    expected_score = attempt_points, device_points, country_points
+
+    if is_ip_blocked:
+        expected_score = 100
+
+    assert score == expected_score
+    
