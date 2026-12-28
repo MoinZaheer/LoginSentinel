@@ -1,3 +1,5 @@
+import json
+
 from src.component import *
 import pytest
 
@@ -246,4 +248,81 @@ def test_risk_assessment_high(risk_score):
 def test_risk_assessment_value_error(risk_score):
     with pytest.raises(ValueError):
         risk_assessment(risk_score)
-    
+
+
+@pytest.fixture
+def data_dir(tmp_path, monkeypatch):
+    """Give each loader test its own data directory for relative file paths."""
+    monkeypatch.chdir(tmp_path)
+    directory = tmp_path / "data"
+    directory.mkdir()
+    return directory
+
+
+# User profiles (UT78–UT81)
+def test_load_user_profiles_multiple_users(data_dir):
+    profiles = {
+        "user_001": {"known_devices": ["device_001"], "known_countries": ["GB"]},
+        "user_002": {"known_devices": ["device_002"], "known_countries": ["FR", "DE"]},
+    }
+    (data_dir / "user_profiles.json").write_text(json.dumps(profiles), encoding="utf-8")
+
+    result = load_user_profiles()
+
+    assert result == profiles
+
+
+def test_load_user_profiles_empty(data_dir):
+    (data_dir / "user_profiles.json").write_text("{}", encoding="utf-8")
+
+    assert load_user_profiles() == {}
+
+
+def test_load_user_profiles_missing_file(data_dir):
+    with pytest.raises(FileNotFoundError):
+        load_user_profiles()
+
+
+def test_load_user_profiles_malformed_json(data_dir):
+    (data_dir / "user_profiles.json").write_text('{"user_001":', encoding="utf-8")
+
+    with pytest.raises(json.JSONDecodeError):
+        load_user_profiles()
+
+
+# Blocklisted IPs (UT86–UT90)
+def test_load_blocked_ips_returns_list(data_dir):
+    """Regression test for returning the entire JSON object instead of its IP list."""
+    addresses = ["192.0.2.50", "2001:db8::1"]
+    contents = json.dumps({"blocked_ips": addresses})
+    (data_dir / "blocked_ips.json").write_text(contents, encoding="utf-8")
+
+    result = load_blocked_ips()
+
+    assert isinstance(result, list)
+    assert result == addresses
+
+
+def test_load_blocked_ips_empty(data_dir):
+    (data_dir / "blocked_ips.json").write_text('{"blocked_ips": []}', encoding="utf-8")
+
+    assert load_blocked_ips() == []
+
+
+def test_load_blocked_ips_missing_file(data_dir):
+    with pytest.raises(FileNotFoundError):
+        load_blocked_ips()
+
+
+def test_load_blocked_ips_malformed_json(data_dir):
+    (data_dir / "blocked_ips.json").write_text('{"blocked_ips": [', encoding="utf-8")
+
+    with pytest.raises(json.JSONDecodeError):
+        load_blocked_ips()
+
+
+def test_load_blocked_ips_missing_key(data_dir):
+    (data_dir / "blocked_ips.json").write_text("{}", encoding="utf-8")
+
+    with pytest.raises(KeyError, match="blocked_ips"):
+        load_blocked_ips()
