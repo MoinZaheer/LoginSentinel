@@ -125,6 +125,8 @@ def test_detection_engine_integration_IT06_Five_failed_attempts_unknown_device(s
     assert sorted(response["reasons"]) == sorted(["Excessive recent failed attempts (5)", "Unrecognised Device"])
 
 
+# **Regression coverage.** IT07 checks that the IP lookup uses the list inside the JSON object. IT08 checks that the score override preserves all four reasons (FR11).
+
 def test_detection_engine_integration_IT07_blocklisted_ip(setup_data):
     login_data={
                 "user_id": "user_001",
@@ -167,4 +169,4 @@ def test_detection_engine_integration_IT08_blocklisted_ip_and_all_other_risks(se
                                                   "Excessive recent failed attempts (5)"
                                                   ])
 
-    
+
