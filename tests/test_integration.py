@@ -17,9 +17,10 @@ def test_detection_engine_integration_IT01(data_dir):
     (data_dir / "blocked_ips.json").write_text(
         '''
         {
-        "blocked_ips" : [192.0.2.50]
+        "blocked_ips" : ["192.0.2.50"]
         }
-        '''
+        ''',
+        encoding= "utf-8"
 
     )
 
