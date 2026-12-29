@@ -1,5 +1,17 @@
 import json
 
+
+class UserNotFounderror(LookupError):
+    """ User does not exist """
+
+class DataUnavailableError(RuntimeError):
+    """ Required file cannot be accessed """
+
+class InvalidDataError(ValueError):
+    """ File contents are invalid """
+
+
+
 def detection_engine(login_data = {
                                     "user_id": "user_001",
                                     "device_id": "device_002",
@@ -34,9 +46,6 @@ def detection_engine(login_data = {
 
     return response
 
-    
-
-
 def load_user_profiles():
     with open("data/user_profiles.json", "r") as file:
         return json.load(file)
@@ -49,7 +58,11 @@ def load_blocked_ips():
 
 def get_user_profile(user, profiles):
     #currently assumes that the user id exists, need to add validation, and check if new user for example
-    return profiles[user]
+    try:
+        return profiles[user]
+    except KeyError as error:
+        raise UserNotFounderror("User profile does not exist") from error
+
 
 def check_failed_attempts(login_data):
     failed_attempts = login_data["recent_failed_attempts"]

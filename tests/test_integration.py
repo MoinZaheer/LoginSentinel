@@ -183,7 +183,7 @@ def test_detection_engine_integration_IT09_unknown_user(setup_data):
                     "ip_address": "192.0.2.10",
                     "recent_failed_attempts": 0
                 }
-    with pytest.raises(KeyError):
+    with pytest.raises(UserNotFounderror):
         detection_engine(login_data)
 
 
