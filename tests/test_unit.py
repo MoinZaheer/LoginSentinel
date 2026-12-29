@@ -250,15 +250,7 @@ def test_risk_assessment_value_error(risk_score):
         risk_assessment(risk_score)
 
 
-@pytest.fixture
-def data_dir(tmp_path, monkeypatch):
-    """Give each loader test its own data directory for relative file paths."""
-    monkeypatch.chdir(tmp_path)
-    directory = tmp_path / "data"
-    directory.mkdir()
-    return directory
-
-
+# data_dir() fixture moved into conftest.py
 # User profiles (UT78–UT81)
 def test_load_user_profiles_multiple_users(data_dir):
     profiles = {
@@ -290,6 +282,7 @@ def test_load_user_profiles_malformed_json(data_dir):
         load_user_profiles()
 
 
+##9 load_blocked_ips():
 # Blocklisted IPs (UT86–UT90)
 def test_load_blocked_ips_returns_list(data_dir):
     """Regression test for returning the entire JSON object instead of its IP list."""
