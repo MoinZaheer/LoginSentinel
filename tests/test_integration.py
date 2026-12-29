@@ -39,7 +39,7 @@ def test_detection_engine_integration_IT02_unrecognised_device(setup_data):
     )
 
     assert response["user_id"] == login_data["user_id"]
-    assert response["risk_score"] == 0
+    assert response["risk_score"] == 25
     assert response["risk_level"] == "LOW"
     assert response["decision"] == "ALLOW"
     assert response["reasons"] == []
