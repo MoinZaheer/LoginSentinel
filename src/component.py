@@ -11,7 +11,6 @@ class InvalidDataError(ValueError):
     """ File contents are invalid """
 
 
-
 def detection_engine(login_data = {
                                     "user_id": "user_001",
                                     "device_id": "device_002",
@@ -46,14 +45,27 @@ def detection_engine(login_data = {
 
     return response
 
-def load_user_profiles():
-    with open("data/user_profiles.json", "r") as file:
-        return json.load(file)
+#reusable helper json loading function for error handling
+def _load_json(path):
+    try:
+        with open(path, "r", encoding="utf-8") as file:
+            return json.load(file) 
+    except OSError as error:
+        raise DataUnavailableError(
+            f"Unable to access file: {path}"
+        ) from error
+    except (json.JSONDecodeError, UnicodeDecodeError) as error:
+        raise InvalidDataError(
+            f"Invalid JSON or encoding in file: {path}"
+        ) from error
 
+def load_user_profiles():
+    profiles = _load_json("data/user_profiles.json")
+    return profiles
 
 def load_blocked_ips():
-    with open("data/blocked_ips.json", "r") as file:
-        return json.load(file)["blocked_ips"]
+    profiles = _load_json("data/blocked_ips.json")
+    return profiles
 
 
 def get_user_profile(user, profiles):
