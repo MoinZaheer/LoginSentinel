@@ -170,3 +170,56 @@ def test_detection_engine_integration_IT08_blocklisted_ip_and_all_other_risks(se
                                                   ])
 
 
+##IT09 Unknown User id, i.e not listed in user profiles
+## note the get_user_profile() assumes that the user_id exists
+## I need to add validation there and deal with that
+## hence this should generate a KeyError
+
+def test_detection_engine_integration_IT09_unknown_user(setup_data):
+    login_data={
+                    "user_id": "user_099",
+                    "device_id": "device_001",
+                    "country": "GB",
+                    "ip_address": "192.0.2.10",
+                    "recent_failed_attempts": 0
+                }
+    with pytest.raises(KeyError):
+        detection_engine(login_data)
+
+
+def test_detection_engine_integration_IT10_missing_user_profiles(setup_data):
+    (setup_data / "user_profiles.json").unlink()
+    login_data={
+                        "user_id": "user_099",
+                        "device_id": "device_001",
+                        "country": "GB",
+                        "ip_address": "192.0.2.10",
+                        "recent_failed_attempts": 0
+                    }
+    with pytest.raises(FileNotFoundError):
+        detection_engine(login_data)
+
+def test_detection_engine_integration_IT10_missing_blocked_ips(setup_data):
+    (setup_data / "blocked_ips.json").unlink()
+    login_data={
+                        "user_id": "user_099",
+                        "device_id": "device_001",
+                        "country": "GB",
+                        "ip_address": "192.0.2.10",
+                        "recent_failed_attempts": 0
+                    }
+    with pytest.raises(FileNotFoundError):
+        detection_engine(login_data)
+
+
+def test_detection_engine_integration_IT11_incomplete_JSON_object(setup_data):
+    (setup_data / "user_profiles.json").write_text("{", encoding="utf-8")
+    login_data={
+                        "user_id": "user_099",
+                        "device_id": "device_001",
+                        "country": "GB",
+                        "ip_address": "192.0.2.10",
+                        "recent_failed_attempts": 0
+                    }
+    with pytest.raises(json.JSONDecodeError):
+       detection_engine(login_data)
