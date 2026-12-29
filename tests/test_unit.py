@@ -237,7 +237,7 @@ def test_risk_assessment_medium(risk_score):
     assert decision is "MFA"
 
 #High Risk
-@pytest.mark.parametrize("risk_score", [60,61,90,100])
+@pytest.mark.parametrize("risk_score", [60,61,90,99,100])
 def test_risk_assessment_high(risk_score):
     risk_level, decision = risk_assessment(risk_score)
     assert risk_level is "HIGH"
