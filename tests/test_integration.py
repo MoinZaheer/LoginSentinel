@@ -190,7 +190,7 @@ def test_detection_engine_integration_IT09_unknown_user(setup_data):
 def test_detection_engine_integration_IT10_missing_user_profiles(setup_data):
     (setup_data / "user_profiles.json").unlink()
     login_data={
-                        "user_id": "user_099",
+                        "user_id": "user_001",
                         "device_id": "device_001",
                         "country": "GB",
                         "ip_address": "192.0.2.10",
@@ -202,7 +202,7 @@ def test_detection_engine_integration_IT10_missing_user_profiles(setup_data):
 def test_detection_engine_integration_IT10_missing_blocked_ips(setup_data):
     (setup_data / "blocked_ips.json").unlink()
     login_data={
-                        "user_id": "user_099",
+                        "user_id": "user_001",
                         "device_id": "device_001",
                         "country": "GB",
                         "ip_address": "192.0.2.10",
@@ -215,7 +215,7 @@ def test_detection_engine_integration_IT10_missing_blocked_ips(setup_data):
 def test_detection_engine_integration_IT11_incomplete_JSON_object(setup_data):
     (setup_data / "user_profiles.json").write_text("{", encoding="utf-8")
     login_data={
-                        "user_id": "user_099",
+                        "user_id": "user_001",
                         "device_id": "device_001",
                         "country": "GB",
                         "ip_address": "192.0.2.10",
