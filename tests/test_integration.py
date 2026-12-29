@@ -102,7 +102,7 @@ def test_detection_engine_integration_IT05_Five_failed_attempts(setup_data):
     assert response["risk_score"] == 40
     assert response["risk_level"] == "MEDIUM"
     assert response["decision"] == "MFA"
-    assert sorted(response["reasons"]) == sorted(["Excessive recent failed attempts (05)"])
+    assert sorted(response["reasons"]) == sorted(["Excessive recent failed attempts (5)"])
 
 
 
