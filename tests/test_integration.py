@@ -5,24 +5,7 @@ import pytest
 
 ##10 detection_engine() integration testing
 
-def test_detection_engine_integration_IT01(data_dir):
-    (data_dir / "user_profiles.json").write_text(
-        '''{
-        "user_001": {"known_devices": ["device_001"], "known_countries": ["GB"]},
-        "user_002": {"known_devices": ["device_002"], "known_countries": ["FR"]}}
-        ''',
-        encoding="utf-8",
-    )
-
-    (data_dir / "blocked_ips.json").write_text(
-        '''
-        {
-        "blocked_ips" : ["192.0.2.50"]
-        }
-        ''',
-        encoding= "utf-8"
-
-    )
+def test_detection_engine_integration_IT01(setup_data):
 
     response = detection_engine(
         login_data={
@@ -42,25 +25,8 @@ def test_detection_engine_integration_IT01(data_dir):
 
 
 
-def test_detection_engine_integration_IT02(data_dir):
-    (data_dir / "user_profiles.json").write_text(
-        '''{
-        "user_001": {"known_devices": ["device_001"], "known_countries": ["GB"]},
-        "user_002": {"known_devices": ["device_002"], "known_countries": ["FR"]}}
-        ''',
-        encoding="utf-8",
-    )
-
-    (data_dir / "blocked_ips.json").write_text(
-        '''
-        {
-        "blocked_ips" : ["192.0.2.50"]
-        }
-        ''',
-        encoding= "utf-8"
-
-    )
-
+def test_detection_engine_integration_IT02(setup_data):
+    
     response = detection_engine(
         login_data={
             "user_id": "user_001",
