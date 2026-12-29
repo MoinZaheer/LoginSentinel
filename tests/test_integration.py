@@ -43,3 +43,66 @@ def test_detection_engine_integration_IT02_unrecognised_device(setup_data):
     assert response["risk_level"] == "LOW"
     assert response["decision"] == "ALLOW"
     assert response["reasons"] == ["Unrecognised Device"]
+
+
+def test_detection_engine_integration_IT03_unrecognised_country(setup_data):
+    login_data={
+                "user_id": "user_001",
+                "device_id": "device_001",
+                "country": "FR",
+                "ip_address": "192.0.2.10",
+                "recent_failed_attempts": 0
+            }
+    
+    response = detection_engine(
+        login_data    
+    )
+
+    assert response["user_id"] == login_data["user_id"]
+    assert response["risk_score"] == 25
+    assert response["risk_level"] == "LOW"
+    assert response["decision"] == "ALLOW"
+    assert response["reasons"] == ["Unrecognised Country"]
+
+
+def test_detection_engine_integration_IT04_both_unrecognised(setup_data):
+    login_data={
+                "user_id": "user_001",
+                "device_id": "device_002",
+                "country": "FR",
+                "ip_address": "192.0.2.10",
+                "recent_failed_attempts": 0
+            }
+    
+    response = detection_engine(
+        login_data    
+    )
+
+    assert response["user_id"] == login_data["user_id"]
+    assert response["risk_score"] == 50
+    assert response["risk_level"] == "MEDIUM"
+    assert response["decision"] == "MFA"
+    assert sorted(response["reasons"]) == sorted(["Unrecognised Country","Unrecognised Device" ])
+
+
+def test_detection_engine_integration_IT05_Five_failed_attempts(setup_data):
+    login_data={
+                "user_id": "user_001",
+                "device_id": "device_001",
+                "country": "GB",
+                "ip_address": "192.0.2.10",
+                "recent_failed_attempts": 5
+            }
+    
+    response = detection_engine(
+        login_data    
+    )
+
+    assert response["user_id"] == login_data["user_id"]
+    assert response["risk_score"] == 40
+    assert response["risk_level"] == "MEDIUM"
+    assert response["decision"] == "MFA"
+    assert sorted(response["reasons"]) == sorted(["Excessive recent failed attempts (05)"])
+
+
+
