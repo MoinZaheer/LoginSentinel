@@ -271,14 +271,14 @@ def test_load_user_profiles_empty(data_dir):
 
 
 def test_load_user_profiles_missing_file(data_dir):
-    with pytest.raises(FileNotFoundError):
+    with pytest.raises(DataUnavailableError):
         load_user_profiles()
 
 
 def test_load_user_profiles_malformed_json(data_dir):
     (data_dir / "user_profiles.json").write_text('{"user_001":', encoding="utf-8")
 
-    with pytest.raises(json.JSONDecodeError):
+    with pytest.raises(InvalidDataError):
         load_user_profiles()
 
 
@@ -303,14 +303,14 @@ def test_load_blocked_ips_empty(data_dir):
 
 
 def test_load_blocked_ips_missing_file(data_dir):
-    with pytest.raises(FileNotFoundError):
+    with pytest.raises(DataUnavailableError):
         load_blocked_ips()
 
 
 def test_load_blocked_ips_malformed_json(data_dir):
     (data_dir / "blocked_ips.json").write_text('{"blocked_ips": [', encoding="utf-8")
 
-    with pytest.raises(json.JSONDecodeError):
+    with pytest.raises(InvalidDataError):
         load_blocked_ips()
 
 
