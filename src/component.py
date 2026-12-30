@@ -11,15 +11,7 @@ class InvalidDataError(ValueError):
     """ File contents are invalid """
 
 
-def detection_engine(login_data : dict
-                    #  = {
-                    #                 "user_id": "user_001",
-                    #                 "device_id": "device_002",
-                    #                 "country": "GB",
-                    #                 "ip_address": "192.0.2.10",
-                    #                 "recent_failed_attempts": 5
-                    #             } 
-                     ) -> dict: 
+def detection_engine(login_data : dict) -> dict: 
     profiles = load_user_profiles()
     blocked_ips = load_blocked_ips()
     
@@ -68,7 +60,6 @@ def load_blocked_ips():
 
 
 def get_user_profile(user, profiles):
-    #currently assumes that the user id exists, need to add validation, and check if new user for example
     try:
         return profiles[user]
     except KeyError as error:
