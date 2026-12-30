@@ -33,3 +33,6 @@ reports/
 .idea/
 .DS_Store
 Thumbs.db
+
+.coverage
+htmlcov/
