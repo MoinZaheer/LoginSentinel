@@ -15,7 +15,6 @@ class InvalidDataError(ValueError):
 def detection_engine(login_data : dict) -> dict: 
     profiles = load_user_profiles()
     blocked_ips = load_blocked_ips()
-    validate_blocked_ips(blocked_ips)
     
     user_profile = get_user_profile(login_data["user_id"], profiles)
     failed_attempts = check_failed_attempts(login_data)

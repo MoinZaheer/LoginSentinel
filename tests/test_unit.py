@@ -317,5 +317,5 @@ def test_load_blocked_ips_malformed_json(data_dir):
 def test_load_blocked_ips_missing_key(data_dir):
     (data_dir / "blocked_ips.json").write_text("{}", encoding="utf-8")
 
-    with pytest.raises(KeyError, match="blocked_ips"):
+    with pytest.raises(InvalidDataError):
         load_blocked_ips()
