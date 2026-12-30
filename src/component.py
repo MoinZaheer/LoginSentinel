@@ -1,6 +1,6 @@
 import json
 import re
-
+from ipaddress import ip_address
 
 class UserNotFoundError(LookupError):
     """ User does not exist """
@@ -94,12 +94,35 @@ def validate_user_profiles(profiles):
 def validate_blocked_ips(blocked_ips):
     #1. check if the root object is dictionary
     if not isinstance(blocked_ips, dict):
-        pass
-                
+        raise InvalidDataError("Blocked IP data must be a dictionary")
+    #2. check if the blocked_ips key corresponds to a list value
+    blocked_ips_list = blocked_ips.get("blocked_ips")
+    if not isinstance(blocked_ips_list, list):
+        raise InvalidDataError("Blocked IP list not found")
+    #3. validate the individual ips in the list
+    normalised_ips = []
+    for ip in blocked_ips_list:
+        if not isinstance(ip, str) or not(ip.strip()):
+            raise InvalidDataError("IP address must be a non-empty string")
+        try:
+            #ip_address() raises a ValueError on invalid ip
+            #note even singular integers like 1 are valid ip
+            #normalised to "0.0.0.1"
+            
+            #normalise ip addresses here
+            normalised_ip= str(ip_address(ip))
+            normalised_ips.append(normalised_ip)
+        except ValueError as error:
+            raise InvalidDataError("Invalid IP address in blocklist") from error
+
+    
+    #return normalised blocked_list
+    return normalised_ips           
 
 def load_blocked_ips():
-    blocked_ips = (_load_json("data/blocked_ips.json"))["blocked_ips"]
-    return blocked_ips
+    blocked_ips = (_load_json("data/blocked_ips.json"))
+    
+    return validate_blocked_ips(blocked_ips)
 
 
 def get_user_profile(user, profiles):
