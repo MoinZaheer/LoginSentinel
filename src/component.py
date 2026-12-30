@@ -11,19 +11,18 @@ class InvalidDataError(ValueError):
     """ File contents are invalid """
 
 
-def detection_engine(login_data = {
-                                    "user_id": "user_001",
-                                    "device_id": "device_002",
-                                    "country": "GB",
-                                    "ip_address": "192.0.2.10",
-                                    "recent_failed_attempts": 5
-                                } 
-                     ):
+def detection_engine(login_data : dict
+                    #  = {
+                    #                 "user_id": "user_001",
+                    #                 "device_id": "device_002",
+                    #                 "country": "GB",
+                    #                 "ip_address": "192.0.2.10",
+                    #                 "recent_failed_attempts": 5
+                    #             } 
+                     ) -> dict: 
     profiles = load_user_profiles()
     blocked_ips = load_blocked_ips()
-    # validate user info coming in
-    # will later implement validation using Pydantic
-    # skip for now
+    
     user_profile = get_user_profile(login_data["user_id"], profiles)
     failed_attempts = check_failed_attempts(login_data)
     device_check = check_device(user_profile["known_devices"], login_data["device_id"])
