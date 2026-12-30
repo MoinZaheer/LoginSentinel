@@ -151,7 +151,8 @@ def check_country(countries, user_country):
 
 
 def check_ip(blocked_ips, user_ip):
-    if user_ip in blocked_ips:
+    #normalise ip before comparison
+    if str(ip_address(user_ip)) in blocked_ips:
         return True
     else: 
         return False
