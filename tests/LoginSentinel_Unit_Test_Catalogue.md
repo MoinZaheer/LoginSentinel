@@ -188,7 +188,7 @@ Return the IP list inside the JSON object (FR04, FR08). UT86 is a regression tes
 | UT87 | Valid empty blocklist | Empty list | Now | ☐ |
 | UT88 | Missing file | `FileNotFoundError` | Now | ☐ |
 | UT89 | Malformed JSON | `json.JSONDecodeError` | Now | ☐ |
-| UT90 | Missing `blocked_ips` key | `KeyError` | Now | ☐ |
+| UT90 | Missing `blocked_ips` key | `InvalidDataError` | Now | ☐ |
 | UT91 | Incorrect `blocked_ips` type | Reject dataset | Future | ☐ |
 | UT92 | Invalid IP addresses in list | Reject dataset | Future | ☐ |
 
@@ -326,3 +326,26 @@ profiles = {
 | UT107 | New user with no login history | Keep both keys and set both lists to `[]` | Returns `None` without raising | ☐ |
 
 Use one parameterised pytest function for UT93–UT106 and a separate success test for UT107. UT106 catches a premature return after the first profile. UT107 checks that empty lists are accepted even though missing fields are rejected. Tick each row once the corresponding test is in the project and passes.
+
+### 5.9 — Blocked IP validation and normalisation
+
+For UT108–UT120, pass the Python input directly to `validate_blocked_ips()` in `tests/test_validation.py`. UT109 checks the validator directly, while UT90 checks the same error through the file loader.
+
+| ID | Scenario | Python input | Expected result | Done |
+|---|---|---|---|:---:|
+| UT108 | Root is a list | `[]` | `InvalidDataError` | ☐ |
+| UT109 | Missing blocklist key | `{}` | `InvalidDataError` | ☐ |
+| UT110 | Null blocklist | `{"blocked_ips": None}` | `InvalidDataError` | ☐ |
+| UT111 | String instead of a list | `{"blocked_ips": "192.0.2.50"}` | `InvalidDataError` | ☐ |
+| UT112 | Integer entry | `{"blocked_ips": [1]}` | `InvalidDataError` | ☐ |
+| UT113 | Null entry | `{"blocked_ips": [None]}` | `InvalidDataError` | ☐ |
+| UT114 | Empty IP string | `{"blocked_ips": [""]}` | `InvalidDataError` | ☐ |
+| UT115 | Invalid IPv4 address | `{"blocked_ips": ["999.0.2.50"]}` | `InvalidDataError` | ☐ |
+| UT116 | Invalid IPv6 address | `{"blocked_ips": ["2001:::1"]}` | `InvalidDataError` | ☐ |
+| UT117 | Valid IPv4 address | `{"blocked_ips": ["192.0.2.50"]}` | `["192.0.2.50"]` | ☐ |
+| UT118 | Valid IPv6 address | `{"blocked_ips": ["2001:0db8:0:0:0:0:0:1"]}` | `["2001:db8::1"]` | ☐ |
+| UT119 | Mixed IPv4 and IPv6 | `{"blocked_ips": ["192.0.2.50", "2001:0DB8::1"]}` | `["192.0.2.50", "2001:db8::1"]` | ☐ |
+| UT120 | Empty blocklist | `{"blocked_ips": []}` | `[]` | ☐ |
+| UT121 | Equivalent IPv6 representations | Store `"2001:0db8:0:0:0:0:0:1"` and supply `"2001:db8::1"`, then reverse the pair | `check_ip()` returns `True` in both directions | ☐ |
+
+Use `pytest.raises(InvalidDataError)` for UT108–UT116. Compare the full returned list with `==` for UT117–UT120. For UT121, pass the stored address through `validate_blocked_ips()`, then call `check_ip()` with the returned list and the incoming address. Leave the incoming address unchanged so the test exercises normalisation inside `check_ip()`.
