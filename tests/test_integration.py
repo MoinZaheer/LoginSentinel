@@ -196,7 +196,7 @@ def test_detection_engine_integration_IT10_missing_user_profiles(setup_data):
                         "ip_address": "192.0.2.10",
                         "recent_failed_attempts": 0
                     }
-    with pytest.raises(FileNotFoundError):
+    with pytest.raises(DataUnavailableError):
         detection_engine(login_data)
 
 def test_detection_engine_integration_IT10_missing_blocked_ips(setup_data):
@@ -208,7 +208,7 @@ def test_detection_engine_integration_IT10_missing_blocked_ips(setup_data):
                         "ip_address": "192.0.2.10",
                         "recent_failed_attempts": 0
                     }
-    with pytest.raises(FileNotFoundError):
+    with pytest.raises(DataUnavailableError):
         detection_engine(login_data)
 
 
@@ -221,5 +221,5 @@ def test_detection_engine_integration_IT11_incomplete_JSON_object(setup_data):
                         "ip_address": "192.0.2.10",
                         "recent_failed_attempts": 0
                     }
-    with pytest.raises(json.JSONDecodeError):
+    with pytest.raises(InvalidDataError):
        detection_engine(login_data)

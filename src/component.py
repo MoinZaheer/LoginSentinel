@@ -64,8 +64,8 @@ def load_user_profiles():
     return profiles
 
 def load_blocked_ips():
-    profiles = (_load_json("data/blocked_ips.json"))["blocked_ips"]
-    return profiles
+    blocked_ips = (_load_json("data/blocked_ips.json"))["blocked_ips"]
+    return blocked_ips
 
 
 def get_user_profile(user, profiles):
