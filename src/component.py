@@ -14,8 +14,8 @@ class InvalidDataError(ValueError):
 
 def detection_engine(login_data : dict) -> dict: 
     profiles = load_user_profiles()
-    validate_user_profiles(profiles)
     blocked_ips = load_blocked_ips()
+    validate_blocked_ips(blocked_ips)
     
     user_profile = get_user_profile(login_data["user_id"], profiles)
     failed_attempts = check_failed_attempts(login_data)
@@ -54,7 +54,7 @@ def _load_json(path):
 
 def load_user_profiles():
     profiles = _load_json("data/user_profiles.json")
-
+    validate_user_profiles(profiles)
     return profiles
 
 def validate_user_profiles(profiles):
@@ -90,7 +90,11 @@ def validate_user_profiles(profiles):
         for country in countries:
             if not isinstance(country, str) or not re.fullmatch("[A-Z]{2}", country):
                 raise InvalidDataError("Invalid country ID")
-        
+
+def validate_blocked_ips(blocked_ips):
+    #1. check if the root object is dictionary
+    if not isinstance(blocked_ips, dict):
+        pass
                 
 
 def load_blocked_ips():
