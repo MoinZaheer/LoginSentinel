@@ -120,14 +120,14 @@ def test_get_user_profile_unknown_user():
     testprofiles = load_user_profiles()
     userID = "user_099"
     # user 009 doesnt exist, hence should raise KeyError
-    with pytest.raises(UserNotFounderror):
+    with pytest.raises(UserNotFoundError):
         get_user_profile(userID, testprofiles)
 
 def test_empty_user_profile_dictionary():
     testprofiles = {}
     userID = "user_001"
     # empty user_profiles dictionary
-    with pytest.raises(UserNotFounderror):
+    with pytest.raises(UserNotFoundError):
         get_user_profile(userID, testprofiles)
 
 

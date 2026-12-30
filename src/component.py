@@ -1,7 +1,7 @@
 import json
 
 
-class UserNotFounderror(LookupError):
+class UserNotFoundError(LookupError):
     """ User does not exist """
 
 class DataUnavailableError(RuntimeError):
@@ -73,7 +73,7 @@ def get_user_profile(user, profiles):
     try:
         return profiles[user]
     except KeyError as error:
-        raise UserNotFounderror("User profile does not exist") from error
+        raise UserNotFoundError("User profile does not exist") from error
 
 
 def check_failed_attempts(login_data):
