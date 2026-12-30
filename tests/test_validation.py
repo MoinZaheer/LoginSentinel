@@ -27,7 +27,7 @@ def test_UT95_whitespace_only_user_id():
 def test_UT96_null_profile():
     with pytest.raises(InvalidDataError):
         validate_user_profiles(profiles={
-            "user_001": {None}
+            "user_001": None
         })
 
 def test_UT97_missing_devices():
@@ -99,7 +99,7 @@ def test_UT105_countries_numeric_code ():
         validate_user_profiles(profiles = {
                     "user_001": {
                         "known_devices": ["device_001"],
-                        "known_countries": ["1"]
+                        "known_countries": [1]
                     }
                         })
 def test_UT106_invalid_second_profile ():
