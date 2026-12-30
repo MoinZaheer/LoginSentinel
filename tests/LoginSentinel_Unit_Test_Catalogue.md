@@ -290,3 +290,39 @@ These are documented scenarios, not necessarily distinct test functions. The 92 
 - [ ] Validation and error handling using TDD
 - [ ] Statement and branch coverage measurement
 
+## Validation Tests
+
+### 4.10 — Tests to write afterwards
+
+Call `validate_user_profiles(profiles)` directly with a Python dictionary, except in UT93 where the input is a list. The validator raises `InvalidDataError` on failure and returns `None` on success. These cases expand UT82–UT85 and can run without files or fixtures.
+
+Start each case with a fresh valid profile and change only the value described in the table.
+
+```python
+profiles = {
+    "user_001": {
+        "known_devices": ["device_001"],
+        "known_countries": ["GB"]
+    }
+}
+```
+
+| ID | Scenario | Change to input | Expected result | Done |
+|---|---|---|---|:---:|
+| UT93 | Root is a list | Replace the entire input with `[]` | `InvalidDataError` | ☐ |
+| UT94 | Empty user ID | Replace the user key with `""` | `InvalidDataError` | ☐ |
+| UT95 | Whitespace-only user ID | Replace the user key with `"   "` | `InvalidDataError` | ☐ |
+| UT96 | Null profile | Set the value of `user_001` to `None` | `InvalidDataError` | ☐ |
+| UT97 | Missing devices | Remove `known_devices` | `InvalidDataError` | ☐ |
+| UT98 | Missing countries | Remove `known_countries` | `InvalidDataError` | ☐ |
+| UT99 | Devices supplied as a string | Set `known_devices` to `"device_001"` | `InvalidDataError` | ☐ |
+| UT100 | Numeric device ID | Set `known_devices` to `[1]` | `InvalidDataError` | ☐ |
+| UT101 | Empty device ID | Set `known_devices` to `[""]` | `InvalidDataError` | ☐ |
+| UT102 | Countries supplied as a string | Set `known_countries` to `"GB"` | `InvalidDataError` | ☐ |
+| UT103 | Three-letter code | Set `known_countries` to `["GBR"]` | `InvalidDataError` | ☐ |
+| UT104 | Lowercase code | Set `known_countries` to `["gb"]` | `InvalidDataError` | ☐ |
+| UT105 | Numeric country code | Set `known_countries` to `[1]` | `InvalidDataError` | ☐ |
+| UT106 | Invalid second profile | Keep the first profile valid and add `"user_002": None` | `InvalidDataError` | ☐ |
+| UT107 | New user with no login history | Keep both keys and set both lists to `[]` | Returns `None` without raising | ☐ |
+
+Use one parameterised pytest function for UT93–UT106 and a separate success test for UT107. UT106 catches a premature return after the first profile. UT107 checks that empty lists are accepted even though missing fields are rejected. Tick each row once the corresponding test is in the project and passes.
