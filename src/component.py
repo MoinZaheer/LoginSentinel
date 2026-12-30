@@ -1,4 +1,5 @@
 import json
+import re
 
 
 class UserNotFoundError(LookupError):
@@ -13,6 +14,7 @@ class InvalidDataError(ValueError):
 
 def detection_engine(login_data : dict) -> dict: 
     profiles = load_user_profiles()
+    validate_user_profiles(profiles)
     blocked_ips = load_blocked_ips()
     
     user_profile = get_user_profile(login_data["user_id"], profiles)
@@ -52,7 +54,44 @@ def _load_json(path):
 
 def load_user_profiles():
     profiles = _load_json("data/user_profiles.json")
+
     return profiles
+
+def validate_user_profiles(profiles):
+     # now i need to validate the structure of the returned data in profiles
+        
+        #1. checking if profiles is a dictionary
+        if not isinstance(profiles, dict):
+            raise InvalidDataError("User profiles must be a dictionary")
+    
+        for user_id, profile in profiles.items():
+        #2. checking if user_id is non-empty string
+            if not isinstance(user_id, str) or not (user_id.strip()):
+                raise InvalidDataError("Invalid userID")
+        #3. checking if the individual user profile is a dictionary
+            if not isinstance(profile, dict):
+                raise InvalidDataError(f"Invalid user: {user_id} profile")
+        #4. check devices and countries
+            #using .get(key) instead of [key] is better as it returns None if the key doesnt exist instead of a KeyError
+            devices = profile.get("known_devices")
+            countries = profile.get("known_countries")
+            if not isinstance(devices, list):
+                raise InvalidDataError(f"Invalid devices list for user: {user_id}")
+            if not isinstance(countries, list):
+                raise InvalidDataError(f"Invalid countries list for user: {user_id}")    
+            
+            for device in devices:
+                if not isinstance(device, str) or not(device.strip()):
+                    raise InvalidDataError("Invalid device ID")
+
+            #each country has to be:
+            # a string, 2 char, uppercase, english alphabets
+            # i will use re.fullmatch to check the exact format expected
+            for country in countries:
+                if not isinstance(country, str) or not re.fullmatch("[A-Z]{2}", country):
+                    raise InvalidDataError("Invalid country ID")
+            
+                
 
 def load_blocked_ips():
     blocked_ips = (_load_json("data/blocked_ips.json"))["blocked_ips"]
