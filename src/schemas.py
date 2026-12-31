@@ -27,6 +27,12 @@ class LoginRequest(BaseModel):
     #ge=0, strict=True, only allows int greater than or equal to 0
     recent_failed_attempts: int = Field(ge=0, strict=True)
 
+    @field_validator("ip_address", mode="before")
+    @classmethod
+    def validate_ip_type(cls, value):
+        if not isinstance(value, str):
+            raise ValueError("IP address must be a string")
+        return value
 
 class LoginResponse():
     pass
