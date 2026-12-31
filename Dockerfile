@@ -1,5 +1,14 @@
-FROM python:3.13-slim
+FROM python:3.13-slim AS base
 # changed to 3.13 to match the installation on laptop
-WORKDIR /app
 
-CMD ["python", "-c", "print('Hello from the CSY3056 AS1 Docker scaffold. You must adapt this Dockerfile for your own Python component.')"]
+# prevents python from writing pycache files during a normal execution
+ENV PYTHONDONTWRITEBYTECODE=1 
+# ensures python doesnt temporarily hold output in a buffer before displaying it
+ENV PYTHONUNBUFFERED=1
+
+
+WORKDIR /app
+# "." means the current directory i.e /app
+COPY requirements.txt .
+# --no-cache-dir prevents pip from retaining downloadwed pkgs
+RUN python -m pip install --no-cache-dir -r requirements.txt
