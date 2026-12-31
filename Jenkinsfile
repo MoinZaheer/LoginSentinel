@@ -18,7 +18,7 @@ pipeline {
                 // build number comes from jenkins, helps identify corresponding jenkins execution
             }
         }
-        stage{'Automated Tests'}{
+        stage('Automated Tests'){
             steps{
                 bat 'docker run --rm loginsentinel:test-%BUILD_NUMBER%'
             }
