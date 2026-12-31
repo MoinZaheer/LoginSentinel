@@ -13,8 +13,6 @@ git clone https://github.com/MoinZaheer/LoginSentinel.git
 cd LoginSentinel
 ```
 
-If the API has not yet been merged into `main`, run `git switch feature/fastapi` before continuing.
-
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
