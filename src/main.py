@@ -33,5 +33,26 @@ def assess_login(request: LoginRequest):
     #this is to convert the LoginRequest Object to a dictionary
     #as detection_engine needs a dict param
     login_data = request.model_dump(mode="json")
-    return detection_engine(login_data)
+    #implement exception handling to display appropriate error msg instead of generic HTTP 500
+    try:
+        return detection_engine(login_data)
+    except UserNotFoundError as error:
+        raise HTTPException(
+            status_code=404,
+            detail="User profile not found"
+        )from error
+
+    except DataUnavailableError as error:
+        raise HTTPException(
+            status_code=503,
+            detail="Required data temporarily unavailable"
+        )from error
+
+    except InvalidDataError as error:
+        raise HTTPException(
+            status_code=500,
+            detail = "Invalid internal dataset"
+        )from error
+
     # returned data automatically validated in LoginResponse
+    
