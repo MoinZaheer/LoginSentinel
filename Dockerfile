@@ -12,3 +12,16 @@ WORKDIR /app
 COPY requirements.txt .
 # --no-cache-dir prevents pip from retaining downloadwed pkgs
 RUN python -m pip install --no-cache-dir -r requirements.txt
+
+
+# Test stage
+FROM base AS test
+COPY requirements-dev.txt .
+RUN python -m pip install --no-cache-dir -r requirements-dev.txt
+#creating the relative folder structure
+#note this structure matches my repo directory
+COPY src/ ./src/
+COPY data/ ./data/
+COPY tests/ ./tests/
+
+CMD ["python", "-m", "pytest", "--cov=src", "--cov-branch", "--cov-report=term-missing"]
