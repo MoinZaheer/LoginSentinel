@@ -34,5 +34,22 @@ class LoginRequest(BaseModel):
             raise ValueError("IP address must be a string")
         return value
 
-class LoginResponse():
+#current response in component
+# response = {
+#         "user_id": login_data["user_id"],
+#         "risk_score": risk_score,
+#         "risk_level": risk_level,
+#         "decision": decision,
+#         "reasons": reasons
+#     }
+
+class LoginResponse(BaseModel):
+    #extra=forbid prevents any extra fields
+    model_config = ConfigDict(extra="forbid")
+    user_id: str = Field(pattern=r"\S")
+    #note: strict=True is to prevent automatic type conversion
+    risk_score: int = Field(ge=0, le=100, strict=True)
+    risk_level: Literal["LOW", "MEDIUM", "HIGH"]
+    decision: Literal["ALLOW", "MFA", "BLOCK"]
+    reasons: list[str]
     pass
