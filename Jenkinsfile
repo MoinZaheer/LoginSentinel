@@ -24,5 +24,29 @@ pipeline {
                 bat 'docker run --rm -e PYTEST_ADDOPTS="--cov-fail-under=95 --cov-precision=2" loginsentinel:test-%BUILD_NUMBER%'
             }
         }
+        stage('Package Release'){
+            steps{
+                // creates dist directory if it doesnt already exist
+                bat 'if not exist dist mkdir dist'
+                bat 'git archive --format=zip --output=dist/LoginSentinel-%BUILD_NUMBER%.xip HEAD'
+            }
+        }
+        stage('Build Metadata') {
+            steps{
+                bat 'echo Application: LoginSentinel > dist/build-info.txt'
+                bat 'echo Build Number: %BUILD_NUMBER% >> dist/build-info.txt'
+                bat 'echo Git Commit: >> dist/build-info.txt'
+                bat 'git rev-parse HEAD >> dist/build-info.txt'
+                bat 'echo Build URL: %BUILD_URL% >> dist/build-info.txt'
+            }
+        }
+        stage('Archive Release') {
+            steps {
+                archiveArtifacts(
+                    artifacts: "dist/LoginSentinel-${env.BUILD_NUMBER}.zip, dist/build-info.txt",
+                    fingerprint: true
+                )
+            }
+        }
     }
 }
