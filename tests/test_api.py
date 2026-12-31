@@ -107,7 +107,7 @@ def test_API08_invalid_internal_dataset(setup_data, valid_request):
                         ("country", "gb"),
                         ("recent_failed_attempts", -1),
                         ("recent_failed_attempts", True),
-                        ("risk_score", """"risk_score": 0"""),
+                        ("risk_score", 0),
                         ("device_id", "   "),
                         ("user_id", ""),
                         ("ip_address", "999.0.0.1")
