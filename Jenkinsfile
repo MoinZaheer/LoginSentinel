@@ -28,7 +28,7 @@ pipeline {
             steps{
                 // creates dist directory if it doesnt already exist
                 bat 'if not exist dist mkdir dist'
-                bat 'git archive --format=zip --output=dist/LoginSentinel-%BUILD_NUMBER%.xip HEAD'
+                bat 'git archive --format=zip --output=dist/LoginSentinel-%BUILD_NUMBER%.zip HEAD'
             }
         }
         stage('Build Metadata') {
