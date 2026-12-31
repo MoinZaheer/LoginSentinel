@@ -1,8 +1,8 @@
-# LoginSentinel — Unit Test Catalogue
+# LoginSentinel — Test Catalogue
 
 **Module:** CSY3056 — Development Operations and Software Testing  
-**Scope:** `src/component.py`, branch `feature/detection-engine`  
-**Status:** Planned tests; no results claimed. Based on the reviewed implementation (blob `ac436857ce8fa3fa1097a16d4959024979862417`).
+**Scope:** Detection engine, dataset validation and FastAPI endpoints  
+**Status:** Test plan. Record execution results separately.
 
 ## How to use this catalogue
 
@@ -273,7 +273,7 @@ Not part of LoginSentinel functionality. Remove the scaffold function and update
 | `load_blocked_ips()` | 7 |
 | **Total** | **92** |
 
-These are documented scenarios, not necessarily distinct test functions. The 92 include 7 future dataset-validation cases; further request-validation scenarios (negative/non-integer failed attempts, malformed IP addresses, missing fields, etc.) will be designed when implementing input validation. No formal test execution results are recorded here.
+These are documented scenarios, not necessarily distinct test functions. The 92 include 7 future dataset-validation cases. The separate [API test plan](#api-test-plan) covers request validation. No formal test execution results are recorded here.
 
 ## Progress checklist
 
@@ -349,3 +349,62 @@ For UT108–UT120, pass the Python input directly to `validate_blocked_ips()` in
 | UT121 | Equivalent IPv6 representations | Store `"2001:0db8:0:0:0:0:0:1"` and supply `"2001:db8::1"`, then reverse the pair | `check_ip()` returns `True` in both directions | ☐ |
 
 Use `pytest.raises(InvalidDataError)` for UT108–UT116. Compare the full returned list with `==` for UT117–UT120. For UT121, pass the stored address through `validate_blocked_ips()`, then call `check_ip()` with the returned list and the incoming address. Leave the incoming address unchanged so the test exercises normalisation inside `check_ip()`.
+
+## API test plan
+
+Use FastAPI’s `TestClient(app)` in `tests/test_api.py`. Run the tests from the repository root with `python -m pytest tests/test_api.py -v`. No running Uvicorn server is required.
+
+### Service endpoints
+
+| ID | Request | HTTP | Expected JSON | Done |
+|---|---|---|---|---|
+| API01 | `GET /` | 200 | `service`, `version` and `description` match the application metadata | ☐ |
+| API02 | `GET /health` | 200 | `{"status": "healthy"}` | ☐ |
+
+### Login assessments
+
+For API03–API17, send JSON to `POST /assess-login`. Start each case with a fresh copy of this request and apply only the indicated changes.
+
+```json
+{
+    "user_id": "user_001",
+    "device_id": "device_001",
+    "country": "GB",
+    "ip_address": "192.0.2.10",
+    "recent_failed_attempts": 0
+}
+```
+
+Use the `setup_data` fixture for API03–API05. Assert HTTP 200 and compare the complete JSON response, including `user_id` equal to `"user_001"`. A BLOCK decision still means the assessment completed successfully.
+
+| ID | Change to request | Risk score | Risk level | Decision | Reasons | Done |
+|---|---|---:|---|---|---|---|
+| API03 | None | 0 | LOW | ALLOW | `[]` | ☐ |
+| API04 | Set `recent_failed_attempts` to `5` | 40 | MEDIUM | MFA | `["Excessive recent failed attempts (5)"]` | ☐ |
+| API05 | Set `ip_address` to `"192.0.2.50"` | 100 | HIGH | BLOCK | `["Blocked IP address"]` | ☐ |
+
+### Exception handling
+
+Use the temporary directories provided by `tests/conftest.py`. Leave the repository datasets unchanged. Check the status code and exact JSON body so that internal error details cannot slip into the response unnoticed.
+
+| ID | Setup | HTTP | Expected JSON | Done |
+|---|---|---|---|---|
+| API06 | Use `setup_data` and set `user_id` to `"user_999"` | 404 | `{"detail": "User profile not found"}` | ☐ |
+| API07 | Use `data_dir` alone and leave it empty | 503 | `{"detail": "Required data temporarily unavailable"}` | ☐ |
+| API08 | Use `setup_data` and overwrite its temporary `user_profiles.json` with a single opening brace (`{`) | 500 | `{"detail": "Invalid internal dataset"}` | ☐ |
+
+### Request validation
+
+Parameterise API09–API16 with `pytest.mark.parametrize`. Assert HTTP 422 and check that an entry in `response.json()["detail"]` has the expected field in its `loc`, for example `["body", "ip_address"]`. For API17, compare the set of missing field names without relying on error order.
+
+| ID | Invalid input | Expected field | Done |
+|---|---|---|---|
+| API09 | Integer `1` | `ip_address` | ☐ |
+| API10 | Lowercase `"gb"` | `country` | ☐ |
+| API11 | Negative integer `-1` | `recent_failed_attempts` | ☐ |
+| API12 | JSON boolean `true` (Python `True`) | `recent_failed_attempts` | ☐ |
+| API13 | Add unexpected field `"risk_score": 0` | `risk_score` | ☐ |
+| API14 | Whitespace-only string `"   "` | `device_id` | ☐ |
+| API15 | Empty string `""` | `user_id` | ☐ |
+| API16 | Malformed address `"999.0.0.1"` | `ip_address` | ☐ |
+| API17 | Replace the entire request with `{}` | All five required fields | ☐ |
