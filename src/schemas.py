@@ -1,16 +1,6 @@
 from pydantic import BaseModel, ConfigDict, Field, IPvAnyAddress, field_validator
 from typing import Literal
 
-
-## example data coming in for login request
-## {
-#   "user_id": "user_001",
-#   "device_id": "device_001",
-#   "country": "GB",
-#   "ip_address": "192.0.2.10",
-#   "recent_failed_attempts": 0
-# }
-
 class LoginRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     #pattern r"\S" ensures atleast 1 non white space char
@@ -34,15 +24,6 @@ class LoginRequest(BaseModel):
             raise ValueError("IP address must be a string")
         return value
 
-#current response in component
-# response = {
-#         "user_id": login_data["user_id"],
-#         "risk_score": risk_score,
-#         "risk_level": risk_level,
-#         "decision": decision,
-#         "reasons": reasons
-#     }
-
 class LoginResponse(BaseModel):
     #extra=forbid prevents any extra fields
     model_config = ConfigDict(extra="forbid")
@@ -52,4 +33,3 @@ class LoginResponse(BaseModel):
     risk_level: Literal["LOW", "MEDIUM", "HIGH"]
     decision: Literal["ALLOW", "MFA", "BLOCK"]
     reasons: list[str]
-    pass
