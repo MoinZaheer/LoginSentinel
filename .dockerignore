@@ -1,0 +1,17 @@
+.venv/
+.venv-test/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.git/
+.vscode/
+.idea/
+.env
+.env.*
+build/
+dist/
+artifacts/
+reports/
