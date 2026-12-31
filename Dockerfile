@@ -18,8 +18,7 @@ RUN python -m pip install --no-cache-dir -r requirements.txt
 FROM base AS test
 COPY requirements-dev.txt .
 RUN python -m pip install --no-cache-dir -r requirements-dev.txt
-#creating the relative folder structure
-#note this structure matches my repo directory
+# preserve the directory structure required by relative dataset paths
 COPY src/ ./src/
 COPY data/ ./data/
 COPY tests/ ./tests/
@@ -30,7 +29,7 @@ CMD ["python", "-m", "pytest", "--cov=src", "--cov-branch", "--cov-report=term-m
 #Runtime Stage
 FROM base AS runtime
 # for runtime I will create a Linux user
-# that only has access to read JSON files and serve HTTP requests
+# that only has limited access e.g to read JSON files and serve HTTP requests
 # user name is "appuser"
 RUN useradd --system --create-home appuser
 COPY src/ ./src/
@@ -38,6 +37,6 @@ COPY data/ ./data/
 #dont need test directory for this
 USER appuser
 EXPOSE 8000
-#port 8000
+
 
 CMD ["python", "-m", "uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
