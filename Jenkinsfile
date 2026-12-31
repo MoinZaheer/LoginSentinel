@@ -43,9 +43,13 @@ pipeline {
         stage('Archive Release') {
             steps {
                 archiveArtifacts(
-                    artifacts: "dist/LoginSentinel-${env.BUILD_NUMBER}.zip, dist/build-info.txt",
+                    artifacts: "dist/LoginSentinel-${env.BUILD_NUMBER}.zip",
                     fingerprint: true
                 )
+                archiveArtifacts{
+                    artifacts: 'dist/build-info.txt',
+                    fingerprint: true
+                }
             }
         }
     }
