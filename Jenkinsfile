@@ -46,10 +46,10 @@ pipeline {
                     artifacts: "dist/LoginSentinel-${env.BUILD_NUMBER}.zip",
                     fingerprint: true
                 )
-                archiveArtifacts{
-                    artifacts: 'dist/build-info.txt',
+                archiveArtifacts(
+                    artifacts: "dist/build-info.txt",
                     fingerprint: true
-                }
+                )
             }
         }
     }
