@@ -4,14 +4,16 @@ LoginSentinel is a stateless Python API that assesses a login attempt and recomm
 
 Developed for CSY3056 — Development Operations and Software Testing at the University of Northampton. The repository includes synthetic user profiles and IP addresses for local testing.
 
-## Run locally
+## Getting started
 
-Use Git and Python 3.13. These commands use Windows PowerShell. If you already have the repository, start in its root directory on the branch containing the API.
+Clone the repository with Git or open PowerShell in your existing checkout. Choose either [Docker](#run-with-docker) or [local Python 3.13](#run-with-python).
 
 ```powershell
 git clone https://github.com/MoinZaheer/LoginSentinel.git
 cd LoginSentinel
 ```
+
+## Run with Python
 
 ```powershell
 py -3.13 -m venv .venv
@@ -24,6 +26,54 @@ python -m uvicorn src.main:app --reload
 The development requirements include the runtime packages and test tools. To run the service without the test tools, install [requirements.txt](requirements.txt) instead. FastAPI handles HTTP requests, Pydantic validates the data and Uvicorn serves the application.
 
 Run Uvicorn from the repository root so the engine can find [user_profiles.json](data/user_profiles.json) and [blocked_ips.json](data/blocked_ips.json). Open [Swagger UI](http://127.0.0.1:8000/docs) to try the endpoints. Press **Ctrl+C** to stop the server.
+
+## Run with Docker
+
+Start Docker Desktop in Linux container mode and run these PowerShell commands from the repository root. Docker provides Python and the dependencies, so you can skip the local Python setup.
+
+The [Dockerfile](Dockerfile) defines three stages. Both `test` and `runtime` inherit Python 3.13 and the API dependencies from `base`. Only `test` includes the test suite and development tools.
+
+### Run the tests
+
+```powershell
+docker build --target test -t loginsentinel:test .
+docker run --rm loginsentinel:test
+$LASTEXITCODE
+```
+
+The container runs pytest with statement and branch coverage, then Docker removes it. Check that the tests pass and the exit code is `0` before continuing. Building the runtime image alone skips the tests.
+
+### Start the API
+
+Make sure port 8000 is free. If you started Uvicorn locally, stop it with **Ctrl+C** first.
+
+```powershell
+docker build --target runtime -t loginsentinel:local .
+docker run -d --name loginsentinel-api -p 127.0.0.1:8000:8000 loginsentinel:local
+```
+
+The container runs in the background. Docker publishes the API on the local machine only.
+
+### Verify the container
+
+```powershell
+docker ps
+docker exec loginsentinel-api whoami
+Invoke-RestMethod http://127.0.0.1:8000/health
+```
+
+Expect `appuser` for the non-root account and `healthy` for the service status. To check that the API can read the packaged datasets, open [Swagger UI](http://127.0.0.1:8000/docs) and [assess a login](#assess-a-login). The example should return `ALLOW`. Changing only the IP address to `192.0.2.50` should return `BLOCK` with a score of 100.
+
+Inspect the startup messages and HTTP request logs with `docker logs loginsentinel-api`.
+
+### Stop and remove the container
+
+```powershell
+docker stop loginsentinel-api
+docker rm loginsentinel-api
+```
+
+The images remain available locally. After changing the source or datasets, rebuild the images and start a new container to use the changes.
 
 ## API
 
