@@ -208,7 +208,6 @@ def test_UT121_equivalent_ipv6_addresses(stored_ip,user_ip):
 #duplicate user ids
 #python's default JSON decoder silently retains the last occurence of the duplicate key
 # writing test case below to check what happens in the pipeline
-# note covereage is set to 95%
 def test_UT122_duplicate_user_ids(data_dir):
     duplicate_profiles = """
     {
