@@ -5,6 +5,14 @@ from src.main import app
 
 client = TestClient(app)
 
+valid_request = {
+    "user_id": "user_001",
+    "device_id": "device_001",
+    "country": "GB",
+    "ip_address": "192.0.2.10",
+    "recent_failed_attempts": 0
+}
+
 def test_API01_get_default_check():
     response = client.get("/")
 
@@ -23,13 +31,7 @@ def test_API02_health_check():
 
 
 def test_API03_normal_request(setup_data):
-    request = {
-        "user_id": "user_001",
-        "device_id": "device_001",
-        "country": "GB",
-        "ip_address": "192.0.2.10",
-        "recent_failed_attempts": 0
-    }
+    request = valid_request
     response = client.post("/assess-login", json = request)
 
     assert response.status_code == 200
@@ -42,14 +44,8 @@ def test_API03_normal_request(setup_data):
     }
 
 def test_API04_5_failed_attempts(setup_data):
-    request = {
-        "user_id": "user_001",
-        "device_id": "device_001",
-        "country": "GB",
-        "ip_address": "192.0.2.10",
-        "recent_failed_attempts": 5
-    }
-    response = client.post("/assess-login", json = request)
+    valid_request ["recent_failed_attempts"] = 5
+    response = client.post("/assess-login", json = valid_request)
 
     assert response.status_code == 200
     assert response.json() == {
@@ -61,14 +57,9 @@ def test_API04_5_failed_attempts(setup_data):
     }
 
 def test_API05_blocked_ip(setup_data):
-    request = {
-        "user_id": "user_001",
-        "device_id": "device_001",
-        "country": "GB",
-        "ip_address": "192.0.2.50",
-        "recent_failed_attempts": 0
-    }
-    response = client.post("/assess-login", json = request)
+    valid_request["ip_address"] = "192.0.2.50",
+        
+    response = client.post("/assess-login", json = valid_request)
 
     assert response.status_code == 200
     assert response.json() == {
@@ -79,4 +70,6 @@ def test_API05_blocked_ip(setup_data):
         "reasons": ["Blocked IP address"]
     }
 
+def test_API06_user_profile_not_found(setup_data):
+    
 
