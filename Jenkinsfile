@@ -18,9 +18,10 @@ pipeline {
                 // build number comes from jenkins, helps identify corresponding jenkins execution
             }
         }
-        stage('Automated Tests'){
+        stage('Automated Tests and Coverage'){
             steps{
-                bat 'docker run --rm loginsentinel:test-%BUILD_NUMBER%'
+                // 	fails execution when overall coverage falls below 95%
+                bat 'docker run --rm -e PYTEST_ADDOPTS="--cov-fail-under=95 --cov-precision=2" loginsentinel:test-%BUILD_NUMBER%'
             }
         }
     }
