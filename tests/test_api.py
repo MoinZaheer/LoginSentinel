@@ -5,13 +5,15 @@ from src.main import app
 
 client = TestClient(app)
 
-valid_request = {
-    "user_id": "user_001",
-    "device_id": "device_001",
-    "country": "GB",
-    "ip_address": "192.0.2.10",
-    "recent_failed_attempts": 0
-}
+@pytest.fixture
+def valid_request():
+    return {
+        "user_id": "user_001",
+        "device_id": "device_001",
+        "country": "GB",
+        "ip_address": "192.0.2.10",
+        "recent_failed_attempts": 0
+    }
 
 def test_API01_get_default_check():
     response = client.get("/")
@@ -30,7 +32,7 @@ def test_API02_health_check():
     assert response.json() == {"status": "healthy"}
 
 
-def test_API03_normal_request(setup_data):
+def test_API03_normal_request(setup_data, valid_request):
     request = valid_request
     response = client.post("/assess-login", json = request)
 
@@ -43,7 +45,7 @@ def test_API03_normal_request(setup_data):
         "reasons": []
     }
 
-def test_API04_5_failed_attempts(setup_data):
+def test_API04_5_failed_attempts(setup_data, valid_request):
     valid_request ["recent_failed_attempts"] = 5
     response = client.post("/assess-login", json = valid_request)
 
@@ -56,8 +58,8 @@ def test_API04_5_failed_attempts(setup_data):
         "reasons": ["Excessive recent failed attempts (5)"]
     }
 
-def test_API05_blocked_ip(setup_data):
-    valid_request["ip_address"] = "192.0.2.50",
+def test_API05_blocked_ip(setup_data, valid_request):
+    valid_request["ip_address"] = "192.0.2.50"
         
     response = client.post("/assess-login", json = valid_request)
 
@@ -70,6 +72,12 @@ def test_API05_blocked_ip(setup_data):
         "reasons": ["Blocked IP address"]
     }
 
-def test_API06_user_profile_not_found(setup_data):
-    
+def test_API06_user_profile_not_found(setup_data, valid_request):
+    valid_request["user_id"] = "user_099"
+    response = client.post("/assess-login", json = valid_request)
+
+    assert response.status_code == 404
+    assert response.json() == {
+        "detail": "User profile not found"
+    }
 
