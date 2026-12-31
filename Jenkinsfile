@@ -31,6 +31,11 @@ pipeline {
                 bat 'git archive --format=zip --output=dist/LoginSentinel-%BUILD_NUMBER%.zip HEAD'
             }
         }
+        stage('Build Release Image') {
+            steps {
+                bat 'docker build --target runtime -t loginsentinel:release-%BUILD_NUMBER% .'
+            }
+        }
         stage('Build Metadata') {
             steps{
                 bat 'echo Application: LoginSentinel > dist/build-info.txt'
@@ -38,6 +43,7 @@ pipeline {
                 bat 'echo Git Commit: >> dist/build-info.txt'
                 bat 'git rev-parse HEAD >> dist/build-info.txt'
                 bat 'echo Build URL: %BUILD_URL% >> dist/build-info.txt'
+                bat 'echo Docker Image: loginsentinel:release-%BUILD_NUMBER% >> dist/build-info.txt'
             }
         }
         stage('Archive Release') {
