@@ -1,18 +1,26 @@
 pipeline {
     agent any
 
+    options {
+        skipDefaultCheckout()
+    }
+
     stages {
-        stage('Hello Jenkins') {
-            steps {
-                echo 'Hello from the CSY3056 AS1 Jenkins scaffold.'
-                echo 'This Jenkinsfile is only a starting point.'
-                echo 'You must adapt it to install dependencies, run pytest, and support your CI/CD evidence.'
+        stage('Checkout'){
+            steps{
+                checkout scm
+                // retreive source code using the repo config in jenkins
             }
         }
-
-        stage('Check Workspace') {
-            steps {
-                bat 'dir'
+        stage('Build Test Image'){
+            steps{
+                bat 'docker build --target test -t loginsentinel:test-%BUILD_NUMBER% .'
+                // build number comes from jenkins, helps identify corresponding jenkins execution
+            }
+        }
+        stage{'Automated Tests'}{
+            steps{
+                bat 'docker run --rm loginsentinel:test-%BUILD_NUMBER%'
             }
         }
     }
