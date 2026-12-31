@@ -124,7 +124,7 @@ def test_API17(valid_request, setup_data):
     response = client.post("/assess-login", json = valid_request)
 
     assert response.status_code == 422
-    expected_fields = ["user_id", "device_id", "country", "ip_address", "recent_failed_attempts"]
+    expected_fields = {"user_id", "device_id", "country", "ip_address", "recent_failed_attempts"}
     missing_fields = set()
     for error in response.json()["detail"]:
         missing_fields.add(error["loc"][1])
