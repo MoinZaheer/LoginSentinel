@@ -18,6 +18,12 @@ pipeline {
                 // build number comes from jenkins, helps identify corresponding jenkins execution
             }
         }
+        stage('Security Analysis') {
+            // run bandit on the test image
+            steps {
+                bat 'docker run --rm loginsentinel:test-%BUILD_NUMBER% python -m bandit -r src'
+            }
+        }
         stage('Automated Tests and Coverage'){
             steps{
                 // 	fails execution when overall coverage falls below 95%
