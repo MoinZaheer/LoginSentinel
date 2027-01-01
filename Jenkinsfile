@@ -36,6 +36,24 @@ pipeline {
                 bat 'docker build --target runtime -t loginsentinel:release-%BUILD_NUMBER% .'
             }
         }
+        // smoke test is a quick test to run the release container and verify if its functioning correctly
+        stage('Smoke Test'){
+            steps{
+                bat 'docker run -d --name loginsentinel-smoke-%BUILD_NUMBER% loginsentinel:release-%BUILD_NUMBER%'
+
+                retry(5) {
+                    sleep time:2, unit: 'SECONDS'
+
+                    bat '''docker exec loginsentinel-smoke-%BUILD_NUMBER% python -c "import urllib.request, json; response = urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3); assert response.status == 200 and json.load(response)['status'] == 'healthy'; print('Smoke test passed')"'''
+                }
+            }
+
+            post {
+                always {
+                    bat 'docker rm -f loginsentinel-smoke-%BUILD_NUMBER%'
+                }
+            }
+        }
         stage('Build Metadata') {
             steps{
                 bat 'echo Application: LoginSentinel > dist/build-info.txt'
