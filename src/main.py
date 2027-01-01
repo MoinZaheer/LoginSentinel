@@ -48,7 +48,7 @@ def assess_login(request: LoginRequest):
         )
         return result
     except UserNotFoundError as error:  
-        logger.error("Login assessment failed: user profile not found")
+        logger.warning("Login assessment failed: user profile not found")
 
         raise HTTPException(
             status_code=404,
