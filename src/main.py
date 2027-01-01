@@ -1,3 +1,4 @@
+import logging
 from fastapi import FastAPI, HTTPException
 from src.schemas import LoginRequest, LoginResponse
 from src.component import (
@@ -6,6 +7,8 @@ from src.component import (
     InvalidDataError,
     DataUnavailableError
 )
+
+logger = logging.getLogger("uvicorn.error.loginsentinel")
 
 app = FastAPI(
     title= "LoginSentinel",
@@ -35,20 +38,33 @@ def assess_login(request: LoginRequest):
     login_data = request.model_dump(mode="json")
     #implement exception handling to display appropriate error msg instead of generic HTTP 500
     try:
-        return detection_engine(login_data)
-    except UserNotFoundError as error:
+        result = detection_engine(login_data)
+
+        logger.info(
+            "Login assessment completed: decision=%s risk_level=%s risk_score=%s",
+            result["decision"],
+            result["risk_level"],
+            result["risk_score"]
+        )
+        return result
+    except UserNotFoundError as error:  
+        logger.warning("Login assessment failed: user profile not found")
+
         raise HTTPException(
             status_code=404,
             detail="User profile not found"
         )from error
 
     except DataUnavailableError as error:
+        logger.error("Login assessment failed: dataset unavailable")
+        
         raise HTTPException(
             status_code=503,
             detail="Required data temporarily unavailable"
         )from error
 
     except InvalidDataError as error:
+        logger.error("Login assessment failed: invalid internal dataset")
         raise HTTPException(
             status_code=500,
             detail = "Invalid internal dataset"

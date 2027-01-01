@@ -37,11 +37,26 @@ def detection_engine(login_data : dict) -> dict:
 
     return response
 
+
+#reusable hleper function to reject duplicate keys in user_profiles.json
+#before loading it into python
+def _reject_duplicate_keys(pairs):
+    result = {}
+
+    for key, value in pairs:
+        if key in result:
+            raise InvalidDataError("Duplicate key in JSON dataset")
+
+        result[key] = value
+
+    return result
+
 #reusable helper json loading function for error handling
 def _load_json(path):
     try:
         with open(path, "r", encoding="utf-8") as file:
-            return json.load(file) 
+            #object_pairs_hook lets us access the dictionary in JSON
+            return json.load(file, object_pairs_hook=_reject_duplicate_keys) 
     except OSError as error:
         raise DataUnavailableError(
             f"Unable to access file: {path}"
@@ -50,6 +65,8 @@ def _load_json(path):
         raise InvalidDataError(
             f"Invalid JSON or encoding in file: {path}"
         ) from error
+
+
 
 def load_user_profiles():
     profiles = _load_json("data/user_profiles.json")

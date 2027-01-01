@@ -204,3 +204,27 @@ def test_UT121_equivalent_ipv6_addresses(stored_ip,user_ip):
     assert result is True
 
 
+#identified an error in the detection engine, where if the user profiles data set contains
+#duplicate user ids
+#python's default JSON decoder silently retains the last occurence of the duplicate key
+# writing test case below to check what happens in the pipeline
+def test_UT122_duplicate_user_ids(data_dir):
+    duplicate_profiles = """
+    {
+        "user_001": {
+            "known_devices": ["device_001"],
+            "known_countries": ["GB"]
+        },
+        "user_001": {
+            "known_devices": ["device_002"],
+            "known_countries": ["GB"]
+        }
+    }
+    """
+
+    (data_dir / "user_profiles.json").write_text(
+        duplicate_profiles, encoding="utf-8"
+    )
+
+    with pytest.raises(InvalidDataError):
+        load_user_profiles()
