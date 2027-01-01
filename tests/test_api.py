@@ -162,3 +162,36 @@ def test_API18_check_loggin_blocklisted_ip(setup_data, valid_request, caplog):
             assert valid_request["user_id"] not in message
             assert valid_request["device_id"] not in message
             assert valid_request["ip_address"] not in message
+
+def test_API19_unknown_user_id(setup_data, valid_request, caplog):
+    caplog.set_level(logging.INFO, logger="uvicorn.error.loginsentinel")
+
+    valid_request["user_id"] = "user_099" #unknown user id
+
+    response = client.post("/assess-login", json=valid_request)
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "User profile not found"
+
+    assert any(
+        record.name == "uvicorn.error.loginsentinel"
+        and record.levelno == logging.WARNING
+        and "user profile not found" in record.getMessage()
+        for record in caplog.records
+    )
+
+def test_API20_dataset_unavailable(data_dir, valid_request, caplog):
+    caplog.set_level(logging.INFO, logger="uvicorn.error.loginsentinel")
+
+    #passing data_dir which doesnt have any userprofiles or blocked ip data written
+    response = client.post("/assess-login", json=valid_request)
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Required data temporarily unavailable"
+
+    assert any(
+        record.name == "uvicorn.error.loginsentinel"
+        and record.levelno == logging.ERROR
+        and "dataset unavailable" in record.getMessage()
+        for record in caplog.records
+    )
