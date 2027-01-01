@@ -4,7 +4,7 @@ LoginSentinel is a stateless Python API that assesses a login attempt and recomm
 
 Developed for CSY3056 — Development Operations and Software Testing at the University of Northampton. The repository includes synthetic user profiles and IP addresses for local testing.
 
-[Setup](#getting-started) · [API examples](#assess-a-login) · [Tests](#automated-tests) · [Jenkins](#jenkins-pipeline) · [Logs](#monitoring) · [Rollback](#release-and-rollback)
+[Setup](#getting-started) · [Architecture](#system-architecture) · [API examples](#assess-a-login) · [Tests](#automated-tests) · [Jenkins](#jenkins-pipeline) · [Logs](#monitoring) · [Rollback](#release-and-rollback)
 
 ## Getting started
 
@@ -76,6 +76,10 @@ docker rm loginsentinel-api
 ```
 
 The images remain available locally. After changing the source or datasets, rebuild the images and start a new container to use the changes.
+
+## System architecture
+
+![LoginSentinel architecture showing how FastAPI validates login requests, the detection engine reads the JSON datasets and the API returns and logs each decision](docs/diagrams/System%20Architecture%20Diagram.png)
 
 ## API
 
@@ -168,6 +172,8 @@ The [test catalogue](tests/LoginSentinel_Unit_Test_Catalogue.md) describes the s
 The 164 cases include regression test `UT122`. It writes two profiles with the same user ID as raw JSON. A Python dictionary would discard the duplicate before the loader could see it. The [loader](src/component.py) checks key-value pairs during decoding and rejects duplicate keys before using either dataset.
 
 ## Jenkins pipeline
+
+![Nine Jenkins stages from GitHub checkout to release archiving, including the security, coverage and smoke test gates](docs/diagrams/Jenkins%20pipeline%20diagram.png)
 
 The [Jenkinsfile](Jenkinsfile) uses Windows batch commands. Run the job on a Windows agent with Git and access to a running Docker engine in Linux container mode. If Jenkins has several agents, ensure the job runs on a compatible one because the pipeline specifies `agent any`. Python and Bandit run inside the test image.
 
