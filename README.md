@@ -4,6 +4,8 @@ LoginSentinel is a stateless Python API that assesses a login attempt and recomm
 
 Developed for CSY3056 — Development Operations and Software Testing at the University of Northampton. The repository includes synthetic user profiles and IP addresses for local testing.
 
+[Setup](#getting-started) · [API examples](#assess-a-login) · [Tests](#automated-tests) · [Jenkins](#jenkins-pipeline) · [Logs](#monitoring) · [Rollback](#release-and-rollback)
+
 ## Getting started
 
 Clone the repository with Git or open PowerShell in your existing checkout. Choose either [Docker](#run-with-docker) or [local Python 3.13](#run-with-python).
@@ -23,7 +25,7 @@ python -m pip check
 python -m uvicorn src.main:app --reload
 ```
 
-The development requirements include the runtime packages and test tools. To run the service without the test tools, install [requirements.txt](requirements.txt) instead. FastAPI handles HTTP requests, Pydantic validates the data and Uvicorn serves the application.
+The development requirements include the runtime packages, test tools and Bandit. To run the service without the test tools, install [requirements.txt](requirements.txt) instead. FastAPI handles HTTP requests, Pydantic validates the data and Uvicorn serves the application.
 
 Run Uvicorn from the repository root so the engine can find [user_profiles.json](data/user_profiles.json) and [blocked_ips.json](data/blocked_ips.json). Open [Swagger UI](http://127.0.0.1:8000/docs) to try the endpoints. Press **Ctrl+C** to stop the server.
 
@@ -64,7 +66,7 @@ Invoke-RestMethod http://127.0.0.1:8000/health
 
 Expect `appuser` for the non-root account and `healthy` for the service status. To check that the API can read the packaged datasets, open [Swagger UI](http://127.0.0.1:8000/docs) and [assess a login](#assess-a-login). The example should return `ALLOW`. Changing only the IP address to `192.0.2.50` should return `BLOCK` with a score of 100.
 
-Inspect the startup messages and HTTP request logs with `docker logs loginsentinel-api`.
+See [Monitoring](#monitoring) to compare the decision logs with HTTP status codes.
 
 ### Stop and remove the container
 
@@ -141,10 +143,11 @@ A completed assessment returns HTTP 200, including when the decision is `BLOCK`.
 
 ## Automated tests
 
-From the repository root, activate the development environment and run the full suite with statement and branch coverage.
+Run the following commands from the repository root with the [development environment](#run-with-python) active. These apply the same Bandit scan and 95% combined coverage threshold as Jenkins.
 
 ```powershell
-python -m pytest --cov=src --cov-branch --cov-report=term-missing
+python -m bandit -r src
+python -m pytest --cov=src --cov-branch --cov-report=term-missing --cov-fail-under=95 --cov-precision=2
 ```
 
 To run just the [API tests](tests/test_api.py), use the following command. FastAPI’s `TestClient` runs the application in the test process, so Uvicorn can remain stopped.
@@ -154,3 +157,79 @@ python -m pytest tests/test_api.py -v
 ```
 
 The [test catalogue](tests/LoginSentinel_Unit_Test_Catalogue.md) describes the scoring rules, regression cases, dataset validation and API scenarios. Tests that simulate missing or corrupt datasets use temporary directories to protect the repository data.
+
+| Suite | Cases | What it checks |
+|---|---:|---|
+| [Unit](tests/test_unit.py) | 101 | Individual rules, score boundaries and 48 combinations of risk factors |
+| [Integration](tests/test_integration.py) | 12 | Complete assessments using temporary datasets, including combined risks and file failures |
+| [Dataset validation](tests/test_validation.py) | 31 | Profile structure, IP address normalisation and duplicate JSON keys |
+| [API](tests/test_api.py) | 20 | HTTP responses, input validation, log severity and omission of submitted identifiers from assessment messages |
+
+The 164 cases include regression test `UT122`. It writes two profiles with the same user ID as raw JSON. A Python dictionary would discard the duplicate before the loader could see it. The [loader](src/component.py) checks key-value pairs during decoding and rejects duplicate keys before using either dataset.
+
+## Jenkins pipeline
+
+The [Jenkinsfile](Jenkinsfile) uses Windows batch commands. Run the job on a Windows agent with Git and access to a running Docker engine in Linux container mode. If Jenkins has several agents, ensure the job runs on a compatible one because the pipeline specifies `agent any`. Python and Bandit run inside the test image.
+
+1. With Jenkins running, create a **Pipeline** job named `LoginSentinel`. Install the Pipeline and Git plugins if needed.
+2. Select **Pipeline script from SCM** and choose **Git**. Use `https://github.com/MoinZaheer/LoginSentinel.git` with branch `*/main` and script path `Jenkinsfile`. Public read access needs no repository credentials.
+3. Save the job and select **Build Now**. Check the revision in the build summary, then open **Console Output** and the stage view to inspect the results.
+
+In the table, `N` is the Jenkins build number.
+
+| Stage | Purpose and output |
+|---|---|
+| 1. Checkout | Fetch the configured Git revision into the workspace. |
+| 2. Build Test Image | Install the development requirements in Docker and tag the test image `loginsentinel:test-N`. |
+| 3. Security Analysis | Run Bandit on `src/`. A non-zero exit stops the build. This scan covers Python source, excluding dependency and base-image vulnerabilities. |
+| 4. Automated Tests and Coverage | Run pytest once. A failing test or combined coverage below 95% prevents release packaging. |
+| 5. Package Release | Use `git archive` to package the tracked files at `HEAD` as `dist/LoginSentinel-N.zip`. |
+| 6. Build Release Image | Build the non-root runtime image and tag it `loginsentinel:release-N` on the agent. |
+| 7. Smoke Test | Start a temporary container and check for HTTP 200 and `{"status":"healthy"}` on its internal `/health` endpoint. Allow up to five attempts and run cleanup on success or failure. |
+| 8. Build Metadata | Record the build number, Git revision, Jenkins URL and image tag in `dist/build-info.txt`. |
+| 9. Archive Release | Archive and fingerprint the ZIP and metadata separately so either missing file fails the stage. |
+
+If a stage fails, inspect the first failing command in **Console Output**. A failed smoke test prevents archiving even though the image tag may already exist. Use a successful build as the release reference.
+
+## Monitoring
+
+With the [Docker container](#start-the-api) running, follow its logs in a second terminal.
+
+```powershell
+docker logs --follow --timestamps loginsentinel-api
+```
+
+Run the three [example assessments](#assess-a-login) in Swagger UI. Each returns HTTP 200 because the assessment completed. The application logs distinguish the outcomes by decision, risk level and score.
+
+```text
+Login assessment completed: decision=ALLOW risk_level=LOW risk_score=0
+Login assessment completed: decision=MFA risk_level=MEDIUM risk_score=40
+Login assessment completed: decision=BLOCK risk_level=HIGH risk_score=100
+```
+
+An unknown user produces a warning and HTTP 404. An unavailable dataset produces an error and HTTP 503. If `/health` succeeds while assessments fail, check the dataset files and permissions. The liveness check only confirms that the API can respond.
+
+Assessment messages omit the submitted user ID, device ID and IP address. Uvicorn access logs may still contain the connecting client's address. Use synthetic requests for demonstrations. Press **Ctrl+C** to stop following the logs.
+
+## Release and rollback
+
+Jenkins retains the source ZIP and `build-info.txt` under **Build Artifacts**. The Docker image stays on the build agent’s Docker host. The pipeline does not publish an image to a registry or deploy the API automatically.
+
+To verify a previous release, choose a successful build and read its image tag from `build-info.txt`. On the Docker host holding that image, run the commands below with port 8001 free. Leave the current service running while checking the previous version.
+
+```powershell
+$buildNumber = Read-Host "Previous successful Jenkins build number"
+$image = "loginsentinel:release-$buildNumber"
+docker image inspect $image --format '{{.Id}}'
+docker run -d --name loginsentinel-check -p 127.0.0.1:8001:8000 $image
+```
+
+Once Uvicorn starts, check [health](http://127.0.0.1:8001/health) and run the [example assessment](#assess-a-login) through [Swagger UI on port 8001](http://127.0.0.1:8001/docs). Confirm the expected decision before switching versions. Remove the temporary container with `docker rm -f loginsentinel-check`.
+
+For a local rollback, [stop and remove](#stop-and-remove-the-container) the current `loginsentinel-api` container. Start the verified image on the original port and repeat both checks.
+
+```powershell
+docker run -d --name loginsentinel-api -p 127.0.0.1:8000:8000 $image
+```
+
+If the old image is unavailable, extract the archived ZIP into a clean directory and follow the [Docker build steps](#run-with-docker) there. Revalidate the rebuilt image before use. The base image tag and indirect dependencies can change, so a rebuild may differ from the original image.
