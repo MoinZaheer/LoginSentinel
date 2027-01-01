@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 from src.main import app
 import json
+import logging
 
 
 client = TestClient(app)
@@ -130,3 +131,34 @@ def test_API17(valid_request, setup_data):
         missing_fields.add(error["loc"][1])
 
     assert missing_fields == expected_fields
+
+def test_API18_check_loggin_blocklisted_ip(setup_data, valid_request, caplog):
+    #caplog captures the logging data generated from the logger
+    #I will now check if the messages generated are appropriate
+
+    caplog.set_level(logging.INFO, logger="uvicorn.error.loginsentinel")
+
+    valid_request["ip_address"] = "192.0.2.50" #blocked ip
+
+    response = client.post("/assess-login", json=valid_request)
+
+    assert response.status_code == 200
+
+    assert any(
+        record.name == "uvicorn.error.loginsentinel"
+        and record.levelno == logging.INFO
+        and "decision=BLOCK" in record.getMessage()
+        and "risk_level=HIGH" in record.getMessage()
+        and "risk_score=100" in record.getMessage()
+        for record in caplog.records
+    )
+
+    for record in caplog.records:
+        if record.name == "uvicorn.error.loginsentinel":
+            message = record.getMessage()
+
+            #checking if any confidential data is in the logs
+            #to protect user privacy
+            assert valid_request["user_id"] not in message
+            assert valid_request["device_id"] not in message
+            assert valid_request["ip_address"] not in message
