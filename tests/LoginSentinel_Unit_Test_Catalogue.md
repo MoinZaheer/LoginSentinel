@@ -363,7 +363,7 @@ Use FastAPI’s `TestClient(app)` in `tests/test_api.py`. Run the tests from the
 
 ### Login assessments
 
-For API03–API17, send JSON to `POST /assess-login`. Start each case with a fresh copy of this request and apply only the indicated changes.
+For API03–API20, send JSON to `POST /assess-login`. Start each case with a fresh copy of this request and apply only the indicated changes.
 
 ```json
 {
@@ -408,3 +408,15 @@ Parameterise API09–API16 with `pytest.mark.parametrize`. Assert HTTP 422 and c
 | API15 | Empty string `""` | `user_id` | ☐ |
 | API16 | Malformed address `"999.0.0.1"` | `ip_address` | ☐ |
 | API17 | Replace the entire request with `{}` | All five required fields | ☐ |
+
+### Application logging
+
+In `tests/test_api.py`, use `valid_request` and `caplog` with the data fixture listed below. Before sending the request, call `caplog.set_level(logging.INFO, logger="uvicorn.error.loginsentinel")`. Filter `caplog.records` by that logger name and check that a single record contains both the expected severity and all listed message fragments.
+
+| ID | Setup | HTTP | Log level | Expected message fragments | Done |
+|---|---|---:|---|---|---|
+| API18 | Use `setup_data` and set `ip_address` to `"192.0.2.50"` | 200 | INFO | `decision=BLOCK`, `risk_level=HIGH`, `risk_score=100` | ☐ |
+| API19 | Use `setup_data` and set `user_id` to `"user_099"` | 404 | WARNING | `unknown user profile` | ☐ |
+| API20 | Use `data_dir` alone, leave it empty and send the unchanged request | 503 | ERROR | `dataset unavailable` | ☐ |
+
+**Privacy check for API18** — For every captured application record, verify that `record.getMessage()` excludes the submitted values of `user_id`, `device_id` and `ip_address`.
